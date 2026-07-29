@@ -1897,3 +1897,61 @@ body.admin-body .timeline-month-header {
     padding: 24px 18px;
   }
 }
+
+/* ADMIN LOGIN & FORM STYLES (Matching User Portal Light Theme) */
+.admin-body {
+  background: var(--paper) !important; /* #fcf9f2 warm paper background */
+  color: var(--navy-900);
+  min-height: 100vh;
+}
+
+.admin-login-card {
+  background: #ffffff;
+  border: 1px solid var(--paper-deep);
+  border-radius: var(--radius-lg);
+  padding: 38px 34px;
+  box-shadow: 0 10px 30px rgba(10, 31, 68, 0.08);
+}
+
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b6358;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: #fdfefe;
+  border: 1px solid #dcd6c8;
+  border-radius: var(--radius-md);
+  color: #0a1f44;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #b8860b;
+  box-shadow: 0 0 10px rgba(184, 134, 11, 0.18);
+  background: #ffffff;
+}
+
+.form-input::placeholder {
+  color: #a0988c;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}

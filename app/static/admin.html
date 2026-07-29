@@ -17,7 +17,7 @@
       <div class="v6-top-left">
         <span><span class="diamond">◆</span> TALENTBANK STAFF PORTAL</span>
         <span>|</span>
-        <span>EVENTS MANAGEMENT SUITE</span>
+        <span>EVENTS MANAGEMENT PORTAL</span>
       </div>
       <div class="v6-top-right">
         <a href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> PUBLIC PORTAL ↗</a>
@@ -28,9 +28,9 @@
   <!-- 2. ADMIN HEADER NAVBAR -->
   <header class="v6-header">
     <div class="container nav-row">
-      <a href="/admin" class="brand-logo-box">
+      <a href="/admin" class="brand-logo-box" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
         <div class="brand-logo-badge">TALENTBANK</div>
-        <span class="brand-title">EVENTS <span class="accent-red">ADMIN</span></span>
+        <span style="font-size: 16px; font-weight: 800; letter-spacing: 0.1em; color: #ffffff; text-transform: uppercase;">EVENTS <span style="color: #d6231f;">ADMIN</span></span>
       </a>
 
       <div class="header-actions">
@@ -42,7 +42,7 @@
           <button class="btn btn-ai" onclick="openAIDrawer()">
             <i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant
           </button>
-          <button class="btn btn-secondary" onclick="logoutAdmin()" title="Logout of Admin Suite">
+          <button class="btn btn-secondary" onclick="logoutAdmin()" title="Logout of Admin Portal">
             <i class="fa-solid fa-right-from-bracket"></i> Logout
           </button>
         </div>
@@ -51,16 +51,14 @@
   </header>
 
   <!-- 3. LOGIN SECTION (Visible when NOT authenticated) -->
-  <section class="container" id="adminLoginSection" style="max-width: 440px; margin: 80px auto 100px;">
+  <section class="container" id="adminLoginSection" style="max-width: 440px; margin: 60px auto 100px;">
     <div class="admin-login-card">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <div
-          style="width: 56px; height: 56px; background: rgba(201, 166, 107, 0.15); border: 1.5px solid var(--champagne); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
-          <i class="fa-solid fa-user-shield" style="font-size: 24px; color: var(--champagne);"></i>
+      <div style="text-align: center; margin-bottom: 28px;">
+        <div style="width: 56px; height: 56px; background: rgba(201, 166, 107, 0.15); border: 1.5px solid #d8b138; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+          <i class="fa-solid fa-user-shield" style="font-size: 24px; color: #b8860b;"></i>
         </div>
-        <h2 style="font-family: var(--font-serif); font-size: 24px; font-weight: 400;">Staff Admin Sign In</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">Enter staff credentials to access event
-          management suite & AI assistant.</p>
+        <h2 style="font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: #0a1f44; margin: 0 0 6px 0;">Staff Admin Sign In</h2>
+        <p style="font-size: 13.5px; color: #555555; margin: 0; line-height: 1.4;">Enter staff credentials to access the event management portal.</p>
       </div>
 
       <form id="loginPageForm" onsubmit="handleAdminLoginSubmit(event)">
@@ -74,15 +72,13 @@
           <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" required>
         </div>
 
-        <div
-          style="background: rgba(201, 166, 107, 0.1); border: 1px solid rgba(201, 166, 107, 0.3); padding: 12px 14px; border-radius: var(--radius-md); font-size: 12px; color: var(--champagne); margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
-          <div>Demo: <strong>admin</strong> / <strong>admin123</strong></div>
-          <button type="button" onclick="autoFillDemoCredentials()"
-            style="background: transparent; border: none; color: var(--paper); font-weight: 700; cursor: pointer; text-decoration: underline;">Auto-Fill</button>
+        <div style="background: #f8f6f0; border: 1px solid #e2dac7; padding: 12px 14px; border-radius: var(--radius-md); font-size: 12.5px; color: #0a1f44; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+          <div>Demo: <strong style="color: #0a1f44;">admin</strong> / <strong style="color: #0a1f44;">admin123</strong></div>
+          <button type="button" onclick="autoFillDemoCredentials()" style="background: transparent; border: none; color: #b8860b; font-weight: 700; cursor: pointer; text-decoration: underline;">Auto-Fill</button>
         </div>
 
-        <button type="submit" class="btn-red-action" style="width: 100%; justify-content: center; padding: 14px;">
-          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Suite
+        <button type="submit" class="btn-red-action" style="width: 100%; justify-content: center; padding: 14px; font-size: 13px;">
+          <i class="fa-solid fa-right-to-bracket" style="margin-right: 6px;"></i> SIGN IN TO ADMIN PORTAL →
         </button>
       </form>
     </div>
