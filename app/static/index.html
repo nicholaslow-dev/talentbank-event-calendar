@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events Calendar · Career Fairs & More | Talentbank</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- 1. TOP UTILITY BAR -->
+  <div class="v6-top">
+    <div class="container v6-top-row">
+      <div class="v6-top-left">
+        <span><span class="diamond">◆</span> ESTABLISHED 2010</span>
+        <span>|</span>
+        <span>KUALA LUMPUR</span>
+        <span><span class="diamond">◆</span> ASEAN ON THE HORIZON</span>
+      </div>
+      <div class="v6-top-right">
+        <a href="https://www.talentbank.io/" target="_blank">ABOUT</a>
+        <a href="https://www.talentbank.io/" target="_blank">❤️ PAY IT FORWARD</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN HEADER NAVBAR -->
+  <header class="v6-header">
+    <div class="container nav-row">
+      <a href="/" class="brand-logo-box">
+        <div class="brand-logo-badge">TALENTBANK</div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">FOR EMPLOYERS</a></li>
+        <li><a href="/" class="nav-link">FOR UNIVERSITIES</a></li>
+        <li><a href="/" class="nav-link">FOR TALENT</a></li>
+        <li><a href="/" class="nav-link">YOUR WORK ANIMAL</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 3. HERO SECTION -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-eyebrow">EVENTS CALENDAR</div>
+      <h1 class="hero-heading">Where talent and employers meet, <em>in person.</em></h1>
+      <p class="hero-subtext">Career fairs, employer events, mentoring, and more, across Malaysia. Find what's for you, or plan where your organisation takes part.</p>
+      
+      <div class="hero-cta-group">
+        <a href="#calendarAnchor" class="btn-red-action">BROWSE THE CALENDAR ↓</a>
+        <button class="btn-navy-outline" onclick="openRegModal(allEvents[0]?.id || '', 'EMPLOYER')">EXHIBIT WITH US →</button>
+      </div>
+
+      <div class="hero-meta-note">
+        <b>~50</b> career fairs a year · Plus employer & mentor events
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CALENDAR SECTION (Cream Light Paper Background) -->
+  <section class="calendar-section" id="calendarAnchor">
+    <div class="container">
+      <div class="section-eyebrow">THE CALENDAR</div>
+      <h2 class="section-title">The full <em>calendar.</em></h2>
+      <p class="section-subtitle">The next three months are open; later months collapse below. Filter by type, field and state to find the right event.</p>
+
+      <!-- Real-time Stats Banner -->
+      <section class="stats-banner" id="statsBanner">
+        <div class="stat-item">
+          <span class="stat-label">Total Career Fairs</span>
+          <span class="stat-value primary" id="statTotal">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Active Fairs</span>
+          <span class="stat-value success" id="statActive">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Registered Candidates</span>
+          <span class="stat-value" id="statCandidates">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Employer Booths</span>
+          <span class="stat-value" id="statBooths">--</span>
+        </div>
+      </section>
+
+      <!-- Controls & View Switcher -->
+      <section class="toolbar">
+        <div class="filter-pills" id="trackFilters">
+          <button class="pill active" data-track="all">All Fairs</button>
+          <button class="pill" data-track="Tech & AI">Tech & AI</button>
+          <button class="pill" data-track="Graduate Choice">Graduate Choice</button>
+          <button class="pill" data-track="Engineering">Engineering</button>
+          <button class="pill" data-track="Finance">Finance</button>
+          <button class="pill" data-track="Campus Fairs">Campus Fairs</button>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search fair, venue...">
+          </div>
+
+          <div class="view-toggle">
+            <button class="view-btn" id="viewBtnGrid" onclick="switchView('grid')">
+              <i class="fa-solid fa-grip"></i> Grid
+            </button>
+            <button class="view-btn active" id="viewBtnTimeline" onclick="switchView('timeline')">
+              <i class="fa-solid fa-list-ul"></i> Agenda
+            </button>
+            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
+              <i class="fa-solid fa-calendar-days"></i> Calendar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Event Cards Grid -->
+      <section class="events-grid" id="eventsGrid" style="display: none;"></section>
+
+      <!-- Full Month Calendar View Container -->
+      <section class="calendar-view" id="calendarView" style="display: none;">
+        <div class="calendar-header">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <h2 class="calendar-month-title" id="calendarMonthTitle">August 2026</h2>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-secondary" onclick="prevCalendarMonth()" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="btn btn-secondary" onclick="todayCalendarMonth()" title="Current Month">Today</button>
+              <button class="btn btn-secondary" onclick="nextCalendarMonth()" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div>
+            <span style="font-size: 13px; color: var(--warm-grey);">Click any event tag to view details</span>
+          </div>
+        </div>
+        <div class="calendar-days-grid" id="calendarGrid"></div>
+      </section>
+
+      <!-- Timeline Agenda View Container (Default Active) -->
+      <section class="timeline-view" id="timelineView"></section>
+    </div>
+  </section>
+
+  <!-- 5. FOOTER SECTION -->
+  <footer class="v6-footer">
+    <div class="container">
+      <div class="footer-callout">
+        <div class="footer-callout-eyebrow">FOR EMPLOYERS</div>
+        <h2 class="footer-callout-title">Exhibit, and meet them <em>first.</em></h2>
+        <p class="footer-callout-sub">A booth at the right fair puts you in front of thousands of candidates in a day. Tell us your hiring goal and we will place you where your talent is.</p>
+        <button class="btn-gold-action" onclick="openRegModal(allEvents[0]?.id || '', 'EMPLOYER')">EXHIBIT WITH US →</button>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-title">TALENTBANK</div>
+          <p class="footer-desc">Trusted by the nation's leading organisations, and built to read the signals that move careers.</p>
+          <div class="footer-contact">
+            The Nation's Talent Authority. Established in Kuala Lumpur, 2010.
+            <br><br>B-0-19, Plaza Damas 3, Jalan Sri Hartamas 1, 50480 Kuala Lumpur, Malaysia.
+            <br><br>+60 12-392 9239 | ask@talentbank.io
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">FOR EMPLOYERS</div>
+          <ul class="footer-links">
+            <li><a href="#">Recruitment</a></li>
+            <li><a href="#">Recruitment Drives</a></li>
+            <li><a href="#">Bespoke Engagements</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">EVENTS & ACTIVATIONS</div>
+          <ul class="footer-links">
+            <li><a href="#">Career Fairs</a></li>
+            <li><a href="#">Annual Dinner</a></li>
+            <li><a href="#">Exhibition Design & Build</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">COMPANY</div>
+          <ul class="footer-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#">The Career Playbook</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Talentbank. All rights reserved.</div>
+        <div style="display: flex; gap: 20px;">
+          <span>❤️ Pay It Forward</span>
+          <span>🐾 Your Work Animal</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 6. GO TO TOP FLOATING BUTTON -->
+  <button class="go-to-top-btn" id="goToTopBtn" onclick="scrollToTop()" title="Go to top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Candidate & Employer Registration Modal -->
+  <div class="modal-backdrop" id="regBackdrop" onclick="closeRegModal()"></div>
+  <div class="modal-panel" id="regPanel">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="regModalTitle">Event Registration</h2>
+      <button type="button" class="close-btn" onclick="closeRegModal()">&times;</button>
+    </div>
+
+    <form id="regForm" onsubmit="handleRegistrationSubmit(event)">
+      <input type="hidden" id="regEventId">
+      <input type="hidden" id="regType">
+
+      <div style="background: rgba(248, 244, 236, 0.08); padding: 14px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid rgba(201, 166, 107, 0.3);">
+        <div style="font-weight: 700; font-size: 15px; font-family: var(--font-serif);" id="regEventName">Event Name</div>
+        <div style="font-size: 12px; color: var(--champagne);" id="regTypeName">Candidate Ticket</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="regName" required placeholder="John Doe">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="regEmail" required placeholder="john@example.com">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">University / Company</label>
+        <input type="text" class="form-input" id="regOrg" placeholder="e.g. Universiti Malaya or Tech Corp">
+      </div>
+
+      <button type="submit" class="btn-red-action" style="width: 100%; justify-content: center; margin-top: 10px;">Confirm Registration</button>
+    </form>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

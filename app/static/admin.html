@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talentbank Events Team Admin Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+
+  <!-- 1. TOP UTILITY BAR -->
+  <div class="v6-top">
+    <div class="container v6-top-row">
+      <div class="v6-top-left">
+        <span><span class="diamond">◆</span> TALENTBANK STAFF PORTAL</span>
+        <span>|</span>
+        <span>EVENTS MANAGEMENT SUITE</span>
+      </div>
+      <div class="v6-top-right">
+        <a href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> PUBLIC PORTAL ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN HEADER NAVBAR -->
+  <header class="v6-header">
+    <div class="container nav-row">
+      <a href="/admin" class="brand-logo-box">
+        <div class="brand-logo-badge">TALENTBANK</div>
+        <span class="brand-title">EVENTS <span class="accent-red">ADMIN</span></span>
+      </a>
+
+      <div class="header-actions">
+        <!-- Admin Dashboard Actions (Visible ONLY when logged in) -->
+        <div id="adminHeaderActions" style="display: none; align-items: center; gap: 10px;">
+          <button class="btn btn-gold" onclick="openAdminDrawer()">
+            <i class="fa-solid fa-plus"></i> Add Event
+          </button>
+          <button class="btn btn-ai" onclick="openAIDrawer()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant
+          </button>
+          <button class="btn btn-secondary" onclick="logoutAdmin()" title="Logout of Admin Suite">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. LOGIN SECTION (Visible when NOT authenticated) -->
+  <section class="container" id="adminLoginSection" style="max-width: 440px; margin: 80px auto 100px;">
+    <div class="admin-login-card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div style="width: 56px; height: 56px; background: rgba(201, 166, 107, 0.15); border: 1.5px solid var(--champagne); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+          <i class="fa-solid fa-user-shield" style="font-size: 24px; color: var(--champagne);"></i>
+        </div>
+        <h2 style="font-family: var(--font-serif); font-size: 24px; font-weight: 400;">Staff Admin Sign In</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">Enter staff credentials to access event management suite & AI assistant.</p>
+      </div>
+
+      <form id="loginPageForm" onsubmit="handleAdminLoginSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-input" id="loginUsername" placeholder="e.g. admin" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" required>
+        </div>
+
+        <div style="background: rgba(201, 166, 107, 0.1); border: 1px solid rgba(201, 166, 107, 0.3); padding: 12px 14px; border-radius: var(--radius-md); font-size: 12px; color: var(--champagne); margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+          <div>Demo: <strong>admin</strong> / <strong>admin123</strong></div>
+          <button type="button" onclick="autoFillDemoCredentials()" style="background: transparent; border: none; color: var(--paper); font-weight: 700; cursor: pointer; text-decoration: underline;">Auto-Fill</button>
+        </div>
+
+        <button type="submit" class="btn-red-action" style="width: 100%; justify-content: center; padding: 14px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Suite
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 4. DASHBOARD SECTION (Visible ONLY when authenticated) -->
+  <main class="container" id="adminDashboardSection" style="display: none; padding-top: 40px; padding-bottom: 80px;">
+    <!-- Real-time Stats & Clash Ticker -->
+    <section class="stats-banner" id="statsBanner">
+      <div class="stat-item">
+        <span class="stat-label">Total Career Fairs</span>
+        <span class="stat-value primary" id="statTotal">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Active Fairs</span>
+        <span class="stat-value success" id="statActive">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Registered Candidates</span>
+        <span class="stat-value" id="statCandidates">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Employer Booths</span>
+        <span class="stat-value" id="statBooths">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Detected Clashes</span>
+        <span class="stat-value warning" id="statClashes">--</span>
+      </div>
+    </section>
+
+    <!-- Toolbar: Status Filters & Search & View Toggle -->
+    <section class="toolbar">
+      <div class="filter-pills" id="statusFilters">
+        <button class="pill active" data-status="all">All Events</button>
+        <button class="pill" data-status="ACTIVE">ACTIVE</button>
+        <button class="pill" data-status="DRAFT">DRAFT</button>
+        <button class="pill" data-status="RESCHEDULED">RESCHEDULED</button>
+        <button class="pill" data-status="FULLY_BOOKED">FULLY_BOOKED</button>
+        <button class="pill" data-status="CANCELLED">CANCELLED</button>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search event, venue...">
+        </div>
+
+        <div class="view-toggle">
+          <button class="view-btn" id="viewBtnGrid" onclick="switchView('grid')">
+            <i class="fa-solid fa-grip"></i> Grid
+          </button>
+          <button class="view-btn active" id="viewBtnTimeline" onclick="switchView('timeline')">
+            <i class="fa-solid fa-list-ul"></i> Agenda
+          </button>
+          <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
+            <i class="fa-solid fa-calendar-days"></i> Calendar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Event Grid -->
+    <section class="events-grid" id="eventsGrid" style="display: none;"></section>
+
+    <!-- Full Month Calendar View Container -->
+    <section class="calendar-view" id="calendarView" style="display: none;">
+      <div class="calendar-header">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <h2 class="calendar-month-title" id="calendarMonthTitle">August 2026</h2>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-secondary" onclick="prevCalendarMonth()" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-secondary" onclick="todayCalendarMonth()" title="Current Month">Today</button>
+            <button class="btn btn-secondary" onclick="nextCalendarMonth()" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 13px; color: var(--text-muted);">Click any event tag to edit schedule</span>
+        </div>
+      </div>
+      <div class="calendar-days-grid" id="calendarGrid"></div>
+    </section>
+
+    <!-- Timeline Agenda View Container (Default Active) -->
+    <section class="timeline-view" id="timelineView"></section>
+  </main>
+
+  <!-- Slide-Out Admin No-Code Drawer -->
+  <div class="drawer-backdrop" id="adminBackdrop" onclick="closeAdminDrawer()"></div>
+  <div class="drawer-panel" id="adminPanel">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="adminDrawerTitle"><i class="fa-solid fa-pen-to-square"></i> Events Team Admin</h2>
+      <button class="close-btn" onclick="closeAdminDrawer()">&times;</button>
+    </div>
+
+    <!-- Live Clash Auditor Warning -->
+    <div class="clash-warning-box" id="adminClashBox" style="display: none;">
+      <strong><i class="fa-solid fa-triangle-exclamation"></i> Live Venue Clash Warning!</strong>
+      <div id="adminClashMessage" style="margin-top: 4px;"></div>
+    </div>
+
+    <form id="adminForm" onsubmit="handleAdminFormSubmit(event)">
+      <input type="hidden" id="formEventId">
+      
+      <div class="form-group">
+        <label class="form-label">Event Title</label>
+        <input type="text" class="form-input" id="formTitle" required placeholder="e.g. KL AI Career Summit 2026">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Track & Category</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <input type="text" class="form-input" id="formTrack" required placeholder="Tech & AI">
+          <select class="form-select" id="formCategory">
+            <option value="Career Fair">Career Fair</option>
+            <option value="Campus Expo">Campus Expo</option>
+            <option value="Employer Networking">Employer Networking</option>
+            <option value="Awards Festival">Awards Festival</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Location & Hall</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <input type="text" class="form-input" id="formLocation" required placeholder="Sunway Pyramid" oninput="auditClashLive()">
+          <input type="text" class="form-input" id="formHall" required placeholder="Hall A" oninput="auditClashLive()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Start Time & End Time</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <input type="datetime-local" class="form-input" id="formStartTime" required onchange="auditClashLive()">
+          <input type="datetime-local" class="form-input" id="formEndTime" required onchange="auditClashLive()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Capacity Limits</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <span style="font-size: 11px; color: var(--warm-grey-light);">Employer Booths</span>
+            <input type="number" class="form-input" id="formCapBooths" value="30" min="1">
+          </div>
+          <div>
+            <span style="font-size: 11px; color: var(--warm-grey-light);">Candidate Tickets</span>
+            <input type="number" class="form-input" id="formCapTickets" value="500" min="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Event Status</label>
+        <select class="form-select" id="formStatus">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="DRAFT">DRAFT</option>
+          <option value="RESCHEDULED">RESCHEDULED</option>
+          <option value="FULLY_BOOKED">FULLY_BOOKED</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="formDesc" rows="3" placeholder="Brief event description..."></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="submit" class="btn-red-action" style="flex-grow: 1; justify-content: center;">Save Event Changes</button>
+        <button type="button" class="btn btn-secondary" onclick="closeAdminDrawer()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- AI Natural Language Command Drawer -->
+  <div class="drawer-backdrop" id="aiBackdrop" onclick="closeAIDrawer()"></div>
+  <div class="drawer-panel" id="aiPanel">
+    <div class="drawer-header">
+      <h2 class="drawer-title" style="color: var(--champagne);"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant</h2>
+      <button class="close-btn" onclick="closeAIDrawer()">&times;</button>
+    </div>
+
+    <div class="ai-chat-box">
+      <div class="ai-messages" id="aiMessages">
+        <div class="msg msg-assistant">
+          👋 Hello! I am your Talentbank AI Assistant. You can edit event schedules using plain English!
+          <br><br><strong>Examples you can try:</strong>
+          <br>• <em>"Move Penang Fair to 2026-10-15 at 10:00 AM"</em>
+          <br>• <em>"Cancel Johor Sustainable Summit"</em>
+          <br>• <em>"Add new fair KL Tech Day on 2026-11-01 at 09:00 AM"</em>
+        </div>
+      </div>
+
+      <form id="aiForm" onsubmit="handleAISubmit(event)" class="ai-input-container">
+        <input type="text" class="form-input" id="aiPrompt" placeholder="Type AI command..." required>
+        <button type="submit" class="btn-gold-action" style="padding: 10px 16px;"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Go To Top Floating Button -->
+  <button class="go-to-top-btn" id="goToTopBtn" onclick="scrollToTop()" title="Go to top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>
