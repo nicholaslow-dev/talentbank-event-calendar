@@ -16,11 +16,10 @@
         <span><span class="diamond">◆</span> ESTABLISHED 2010</span>
         <span>|</span>
         <span>KUALA LUMPUR</span>
-        <span><span class="diamond">◆</span> ASEAN ON THE HORIZON</span>
       </div>
       <div class="v6-top-right">
-        <a href="https://www.talentbank.io/" target="_blank">ABOUT</a>
-        <a href="https://www.talentbank.io/" target="_blank">❤️ PAY IT FORWARD</a>
+        <a href="https://www.talentbank.io/about/" target="_blank">ABOUT</a>
+        <a href="https://www.talentbank.io/pay-it-forward/" target="_blank" class="pif-link"><i class="fa-solid fa-heart"></i> PAY IT FORWARD</a>
       </div>
     </div>
   </div>
@@ -28,21 +27,21 @@
   <!-- 2. MAIN HEADER NAVBAR -->
   <header class="v6-header">
     <div class="container nav-row">
-      <a href="/" class="brand-logo-box">
+      <a href="https://www.talentbank.io/" target="_blank" class="brand-logo-box">
         <div class="brand-logo-badge">TALENTBANK</div>
       </a>
 
       <ul class="nav-links">
-        <li><a href="/" class="nav-link">FOR EMPLOYERS</a></li>
-        <li><a href="/" class="nav-link">FOR UNIVERSITIES</a></li>
-        <li><a href="/" class="nav-link">FOR TALENT</a></li>
-        <li><a href="/" class="nav-link">YOUR WORK ANIMAL</a></li>
+        <li><a href="https://www.talentbank.io/for-employers/" target="_blank" class="nav-link">FOR EMPLOYERS</a></li>
+        <li><a href="https://www.talentbank.io/for-universities/" target="_blank" class="nav-link">FOR UNIVERSITIES</a></li>
+        <li><a href="https://www.talentbank.io/for-talent/" target="_blank" class="nav-link">FOR TALENT</a></li>
+        <li><a href="https://www.talentbank.io/menagerie-method/" target="_blank" class="nav-link">YOUR WORK ANIMAL</a></li>
       </ul>
     </div>
   </header>
 
   <!-- 3. HERO SECTION -->
-  <section class="hero-section">
+  <section class="hero-section" id="topHeroAnchor">
     <div class="container">
       <div class="hero-eyebrow">EVENTS CALENDAR</div>
       <h1 class="hero-heading">Where talent and employers meet, <em>in person.</em></h1>
@@ -50,7 +49,7 @@
       
       <div class="hero-cta-group">
         <a href="#calendarAnchor" class="btn-red-action">BROWSE THE CALENDAR ↓</a>
-        <button class="btn-navy-outline" onclick="openRegModal(allEvents[0]?.id || '', 'EMPLOYER')">EXHIBIT WITH US →</button>
+        <a href="https://www.talentbank.io/contact/" target="_blank" class="btn-navy-outline">EXHIBIT WITH US →</a>
       </div>
 
       <div class="hero-meta-note">
@@ -76,27 +75,21 @@
           <button class="pill" data-track="Campus Fairs">Campus Fairs</button>
         </div>
 
-        <div style="display: flex; gap: 12px; align-items: center;">
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" class="search-input" id="searchInput" placeholder="Search fair, venue...">
+            <input type="text" id="searchInput" placeholder="Search fair, venue..." oninput="handleSearchInput(event)">
           </div>
 
           <div class="view-toggle">
-            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')">
-              <i class="fa-solid fa-grip"></i> Grid
-            </button>
-            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')">
-              <i class="fa-solid fa-list-ul"></i> Agenda
-            </button>
-            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
-              <i class="fa-solid fa-calendar-days"></i> Calendar
-            </button>
+            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')" title="Card Grid View"><i class="fa-solid fa-border-all"></i> Grid</button>
+            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')" title="Month Calendar View"><i class="fa-regular fa-calendar-days"></i> Agenda</button>
+            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')" title="Monthly Agenda View"><i class="fa-solid fa-list-ul"></i> Calendar</button>
           </div>
         </div>
       </section>
 
-      <!-- Event Cards Grid (Default Active View) -->
+      <!-- Event Cards Grid View Container -->
       <section class="events-grid" id="eventsGrid"></section>
 
       <!-- Full Month Calendar View Container -->
@@ -111,7 +104,7 @@
             </div>
           </div>
           <div>
-            <span style="font-size: 13px; color: var(--warm-grey);">Click any event tag to view details</span>
+            <span style="font-size: 13px; color: var(--text-muted);">Click any event tag to view details</span>
           </div>
         </div>
         <div class="calendar-days-grid" id="calendarGrid"></div>
@@ -124,59 +117,112 @@
 
   <!-- 5. FOOTER SECTION -->
   <footer class="v6-footer">
-    <div class="container">
-      <div class="footer-callout">
-        <div class="footer-callout-eyebrow">FOR EMPLOYERS</div>
-        <h2 class="footer-callout-title">Exhibit, and meet them <em>first.</em></h2>
-        <p class="footer-callout-sub">A booth at the right fair puts you in front of thousands of candidates in a day. Tell us your hiring goal and we will place you where your talent is.</p>
-        <button class="btn-gold-action" onclick="openRegModal(allEvents[0]?.id || '', 'EMPLOYER')">EXHIBIT WITH US →</button>
+    <!-- Upper Section: Exhibit With Us Callout (Lighter Midnight Blue #0c234b) -->
+    <div class="footer-callout-wrapper">
+      <div class="container">
+        <div class="footer-callout">
+          <div class="footer-callout-eyebrow">FOR EMPLOYERS</div>
+          <h2 class="footer-callout-title">Exhibit, and meet them <em>first.</em></h2>
+          <p class="footer-callout-sub">A booth at the right fair puts you in front of thousands of candidates in a day. Tell us your hiring goal and we will place you where your talent is.</p>
+          <a href="https://www.talentbank.io/contact/" target="_blank" class="btn-gold-action">EXHIBIT WITH US →</a>
+        </div>
       </div>
+    </div>
 
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="footer-brand-title">TALENTBANK</div>
-          <p class="footer-desc">Trusted by the nation's leading organisations, and built to read the signals that move careers.</p>
-          <div class="footer-contact">
-            The Nation's Talent Authority. Established in Kuala Lumpur, 2010.
-            <br><br>B-0-19, Plaza Damas 3, Jalan Sri Hartamas 1, 50480 Kuala Lumpur, Malaysia.
-            <br><br>+60 12-392 9239 | ask@talentbank.io
+    <!-- Lower Section: Flagship Platform & Footer Links Grid (Darker Navy #06152e) -->
+    <div class="footer-lower-wrapper">
+      <div class="container">
+        <!-- Flagship Platform Banner (Photo 1 Match) -->
+        <div class="flagship-banner">
+          <div class="flagship-info">
+            <div class="flagship-eyebrow">OUR FLAGSHIP PLATFORM</div>
+            <h3 class="flagship-title">Talentbank <em>Career Passport</em></h3>
+            <p class="flagship-sub">Where the nation's employers and candidates meet, intelligently matched.</p>
+          </div>
+          <div class="btn-navy-outline flagship-btn" style="cursor: default;">
+            <span class="dot">●</span> EARLY PRIVATE ACCESS
           </div>
         </div>
 
-        <div>
-          <div class="footer-col-title">FOR EMPLOYERS</div>
-          <ul class="footer-links">
-            <li><a href="#">Recruitment</a></li>
-            <li><a href="#">Recruitment Drives</a></li>
-            <li><a href="#">Bespoke Engagements</a></li>
-          </ul>
+        <!-- Footer Links Grid (Photo 1 Match) -->
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-title">TALENTBANK</div>
+            <p class="footer-desc">Trusted by the nation's leading organisations, and built to read the signals that move careers.</p>
+            <p class="footer-subdesc">The Nation's Talent Authority. Established in Kuala Lumpur, 2010.</p>
+            <div class="footer-contact">
+              B-0-19, Plaza Damas 3,
+              <br>Jalan Sri Hartamas 1,
+              <br>50480 Kuala Lumpur,
+              <br>Malaysia.
+              <br><br>+60 12-392 9239
+              <br>ask@talentbank.io
+            </div>
+            <div class="footer-pif-group">
+              <a href="https://www.talentbank.io/pay-it-forward/" target="_blank" class="pif-link"><i class="fa-solid fa-heart"></i> Pay It Forward</a>
+              <a href="https://www.talentbank.io/menagerie-method/" target="_blank" class="work-animal-link"><i class="fa-solid fa-paw"></i> Your Work Animal</a>
+            </div>
+          </div>
+
+          <div>
+            <div class="footer-col-title">FOR EMPLOYERS</div>
+            <ul class="footer-links">
+              <li><a href="https://www.talentbank.io/recruitment/" target="_blank">Recruitment</a></li>
+              <li><a href="https://www.talentbank.io/recruitment-drives/" target="_blank">Recruitment Drives</a></li>
+              <li><a href="https://www.talentbank.io/bespoke-engagements/" target="_blank">Bespoke Engagements</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-col-title">EVENTS & ACTIVATIONS</div>
+            <ul class="footer-links" style="margin-bottom: 24px;">
+              <li><a href="#topHeroAnchor">Career Fairs</a></li>
+              <li><a href="https://www.talentbank.io/annual-dinner/" target="_blank">Annual Dinner</a></li>
+              <li><a href="https://www.talentbank.io/exhibition-design-build/" target="_blank">Exhibition Design & Build</a></li>
+            </ul>
+            <div class="footer-col-title">RECOGNITION</div>
+            <ul class="footer-links">
+              <li><a href="https://www.graduateschoiceaward.com/" target="_blank">Graduates' Choice Award</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-col-title">COMPANY</div>
+            <ul class="footer-links" style="margin-bottom: 24px;">
+              <li><a href="https://www.talentbank.io/about/" target="_blank">About</a></li>
+              <li><a href="https://www.talentbank.io/career-playbook/" target="_blank">The Career Playbook</a></li>
+              <li><a href="https://www.talentbank.io/careers/" target="_blank">Careers</a></li>
+              <li><a href="https://www.talentbank.io/contact/" target="_blank">Contact</a></li>
+            </ul>
+            <div class="footer-col-title">COLLABORATE</div>
+            <ul class="footer-links">
+              <li><a href="https://www.talentbank.io/for-universities/" target="_blank">For Universities</a></li>
+              <li><a href="https://www.talentbank.io/for-talent/" target="_blank">For Talent</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <div class="footer-col-title">EVENTS & ACTIVATIONS</div>
-          <ul class="footer-links">
-            <li><a href="#">Career Fairs</a></li>
-            <li><a href="#">Annual Dinner</a></li>
-            <li><a href="#">Exhibition Design & Build</a></li>
-          </ul>
+        <!-- Footer Bottom Bar -->
+        <div class="footer-bottom">
+          <div class="footer-legal-links">
+            <a href="https://www.talentbank.io/privacy/" target="_blank">Privacy Policy</a>
+            <span>·</span>
+            <a href="https://www.talentbank.io/terms/" target="_blank">Terms of Service</a>
+            <span>·</span>
+            <a href="https://www.talentbank.io/cookies/" target="_blank">Cookie Policy</a>
+            <span>·</span>
+            <a href="https://www.talentbank.io/pdpa/" target="_blank">PDPA Notice</a>
+          </div>
+          <div class="footer-social-box">
+            <a href="https://www.linkedin.com/company/talentbankworld/" target="_blank" class="social-icon"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://www.facebook.com/talentbankgroup" target="_blank" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/talentbank.io/" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+          </div>
         </div>
 
-        <div>
-          <div class="footer-col-title">COMPANY</div>
-          <ul class="footer-links">
-            <li><a href="#">About</a></li>
-            <li><a href="#">The Career Playbook</a></li>
-            <li><a href="#">Careers</a></li>
-            <li><a href="#">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <div>© 2026 Talentbank. All rights reserved.</div>
-        <div style="display: flex; gap: 20px;">
-          <span>❤️ Pay It Forward</span>
-          <span>🐾 Your Work Animal</span>
+        <!-- Trademark & Copyright Line (Photo 1 Match) -->
+        <div class="footer-trademark-line">
+          © 2026 Talentbank Sdn Bhd · All rights reserved · Reg. No. 201801009748 (1271762-A)
         </div>
       </div>
     </div>
