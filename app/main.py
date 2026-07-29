@@ -1,10 +1,12 @@
 import os
+import csv
+import io
 from typing import List, Optional
 from datetime import datetime
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from app.schemas import (
     Event, EventCreate, EventUpdate, EventStatus,
@@ -181,7 +183,10 @@ def register_for_event(event_id: str, reg: RegistrationCreate):
 
     allowed, reason = scheduler_engine.validate_capacity_for_registration(event, reg.registration_type)
     if not allowed:
-        raise HTTPException(status_code=400, detail=reason)
+        if "waitlist" in reason.lower():
+            reg.is_waitlist = True
+        else:
+            raise HTTPException(status_code=400, detail=reason)
 
     reg.event_id = event_id
     registration = store.add_registration(reg)
@@ -200,7 +205,7 @@ def get_dashboard_stats():
     total_events = len(all_events)
     active_events = sum(1 for e in all_events if e.status == EventStatus.ACTIVE)
     fully_booked = sum(1 for e in all_events if e.status == EventStatus.FULLY_BOOKED)
-    rescheduled = sum(1 for e in all_events if e.status == EventStatus.RESCHEDULED)
+    completed_events = sum(1 for e in all_events if e.status == EventStatus.COMPLETED)
     total_candidate_tickets = sum(e.registered_tickets for e in all_events)
     total_employer_booths = sum(e.booked_booths for e in all_events)
 
@@ -209,7 +214,7 @@ def get_dashboard_stats():
     for i in range(len(all_events)):
         for j in range(i + 1, len(all_events)):
             e1, e2 = all_events[i], all_events[j]
-            if e1.status in [EventStatus.CANCELLED, EventStatus.DRAFT] or e2.status in [EventStatus.CANCELLED, EventStatus.DRAFT]:
+            if e1.status in [EventStatus.CANCELLED, EventStatus.DRAFT, EventStatus.COMPLETED] or e2.status in [EventStatus.CANCELLED, EventStatus.DRAFT, EventStatus.COMPLETED]:
                 continue
             if (e1.location.strip().lower() == e2.location.strip().lower() and
                 e1.hall.strip().lower() == e2.hall.strip().lower()):
@@ -220,11 +225,110 @@ def get_dashboard_stats():
         "total_events": total_events,
         "active_events": active_events,
         "fully_booked_events": fully_booked,
-        "rescheduled_events": rescheduled,
+        "completed_events": completed_events,
         "total_candidate_registrations": total_candidate_tickets,
         "total_employer_booths_booked": total_employer_booths,
         "detected_schedule_clashes": clashes_count
     }
+
+
+@app.get("/api/export/csv")
+def export_events_csv(
+    category: Optional[str] = None,
+    track: Optional[str] = None,
+    status_filter: Optional[str] = Query(None, alias="status"),
+    search: Optional[str] = None,
+    month: Optional[int] = Query(None, ge=1, le=12)
+):
+    """Export filtered career fairs schedule into CSV format for Events Team managers."""
+    all_events = store.get_all_events()
+    filtered = []
+
+    for evt in all_events:
+        if category and evt.category.value.lower() != category.lower():
+            continue
+        if track and track.lower() != "all" and evt.track.lower() != track.lower():
+            continue
+        if status_filter and status_filter.lower() != "all" and evt.status.value.lower() != status_filter.lower():
+            continue
+        if month and evt.start_time.month != month:
+            continue
+        if search:
+            q = search.lower()
+            if not (q in evt.title.lower() or q in evt.description.lower() or q in evt.location.lower()):
+                continue
+        filtered.append(evt)
+
+    filtered.sort(key=lambda x: x.start_time)
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    writer.writerow([
+        "Event ID", "Title", "Track", "Category", "Location", "Hall",
+        "Start Time", "End Time", "Status", "Registered Candidates",
+        "Candidate Capacity", "Booked Booths", "Booth Capacity"
+    ])
+    
+    for evt in filtered:
+        writer.writerow([
+            evt.id,
+            evt.title,
+            evt.track,
+            evt.category.value,
+            evt.location,
+            evt.hall,
+            evt.start_time.isoformat(),
+            evt.end_time.isoformat(),
+            evt.status.value,
+            evt.registered_tickets,
+            evt.capacity_tickets,
+            evt.booked_booths,
+            evt.capacity_booths
+        ])
+    
+    csv_content = output.getvalue()
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="talentbank_career_fairs_2026.csv"'}
+    )
+
+
+@app.get("/api/events/{event_id}/ics")
+def export_event_ics(event_id: str):
+    """Generate standard iCalendar (.ics) file for Google / Apple / Outlook calendar import."""
+    evt = store.get_event_by_id(event_id)
+    if not evt:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    fmt_time = lambda dt: dt.strftime("%Y%m%dT%H%M%SZ")
+    
+    ics_lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Talentbank//Event Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:{evt.id}@talentbank.io",
+        f"SUMMARY:{evt.title} ({evt.category.value})",
+        f"DESCRIPTION:{evt.description} - Organised by Talentbank Malaysia.",
+        f"LOCATION:{evt.location}, {evt.hall}",
+        f"DTSTART:{fmt_time(evt.start_time)}",
+        f"DTEND:{fmt_time(evt.end_time)}",
+        f"STATUS:{'CANCELLED' if evt.status.value == 'CANCELLED' else 'CONFIRMED'}",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ]
+    
+    ics_content = "\r\n".join(ics_lines)
+    filename = f"{evt.id}.ics"
+    return Response(
+        content=ics_content,
+        media_type="text/calendar",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
 
 
 # Serve Static Assets (HTML/CSS/JS)

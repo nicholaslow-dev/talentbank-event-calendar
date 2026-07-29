@@ -7,9 +7,9 @@ from pydantic import BaseModel, Field, ConfigDict
 class EventStatus(str, Enum):
     ACTIVE = "ACTIVE"
     DRAFT = "DRAFT"
-    RESCHEDULED = "RESCHEDULED"
     CANCELLED = "CANCELLED"
     FULLY_BOOKED = "FULLY_BOOKED"
+    COMPLETED = "COMPLETED"
 
 
 class EventCategory(str, Enum):
@@ -17,6 +17,8 @@ class EventCategory(str, Enum):
     CAMPUS_EXPO = "Campus Expo"
     NETWORKING = "Employer Networking"
     AWARDS_FESTIVAL = "Awards Festival"
+    VIRTUAL_FAIR = "Virtual Fair"
+    SPONSORSHIP_EXPO = "Sponsorship Expo"
 
 
 class RegistrationType(str, Enum):
@@ -29,6 +31,9 @@ class EventBase(BaseModel):
     description: str = Field(..., json_schema_extra={"example": "Malaysia's premier graduate career fair featuring top employers."})
     category: EventCategory = Field(default=EventCategory.CAREER_FAIR)
     track: str = Field(default="Tech & AI", json_schema_extra={"example": "Tech & AI"})
+    year: Optional[str] = Field(default="2026", json_schema_extra={"example": "2026"})
+    state: Optional[str] = Field(default="Kuala Lumpur", json_schema_extra={"example": "Kuala Lumpur"})
+    field: Optional[str] = Field(default="Tech & AI", json_schema_extra={"example": "Tech & AI"})
     location: str = Field(..., json_schema_extra={"example": "Sunway Pyramid Convention Centre"})
     hall: str = Field(default="Hall A & B", json_schema_extra={"example": "Hall A"})
     start_time: datetime
@@ -51,6 +56,9 @@ class EventUpdate(BaseModel):
     description: Optional[str] = None
     category: Optional[EventCategory] = None
     track: Optional[str] = None
+    year: Optional[str] = None
+    state: Optional[str] = None
+    field: Optional[str] = None
     location: Optional[str] = None
     hall: Optional[str] = None
     start_time: Optional[datetime] = None
@@ -75,11 +83,21 @@ class RegistrationCreate(BaseModel):
     full_name: str
     email: str
     registration_type: RegistrationType
+    phone_number: Optional[str] = None
+    age: Optional[str] = None
+    profile_type: Optional[str] = None
+    field_of_study: Optional[str] = None
+    experience_level: Optional[str] = None
+    arrival_time: Optional[str] = None
+    linkedin_url: Optional[str] = None
+    source: Optional[str] = None
     organization_or_university: Optional[str] = None
+    is_waitlist: Optional[bool] = False
 
 
 class Registration(RegistrationCreate):
     id: str
+    ticket_id: str
     registered_at: datetime
 
 

@@ -61,30 +61,75 @@
   <!-- 4. CALENDAR SECTION (Cream Light Paper Background) -->
   <section class="calendar-section" id="calendarAnchor">
     <div class="container">
-      <div class="section-eyebrow">THE CALENDAR</div>
-      <h2 class="section-title">The full <em>calendar.</em></h2>
-      <p class="section-subtitle">Browse upcoming career fairs across Malaysia. Switch between Grid, Agenda, and Month Calendar views, or filter by industry track and search to find the right event.</p>
-      <!-- Controls & View Switcher -->
-      <section class="toolbar">
-        <div class="filter-pills" id="trackFilters">
-          <button class="pill active" data-track="all">All Fairs</button>
-          <button class="pill" data-track="Tech & AI">Tech & AI</button>
-          <button class="pill" data-track="Graduate Choice">Graduate Choice</button>
-          <button class="pill" data-track="Engineering">Engineering</button>
-          <button class="pill" data-track="Finance">Finance</button>
-          <button class="pill" data-track="Campus Fairs">Campus Fairs</button>
-        </div>
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div class="section-eyebrow">THE CALENDAR</div>
+        <h2 class="section-title">The full <em>calendar.</em></h2>
+        <p class="section-subtitle" style="max-width: 680px; margin: 8px auto 0 auto;">Filter by year, state, and field of study to find career fairs that match your interests.<br>Explore them in Cards, Timeline, or Calendar view.</p>
+      </div>
 
-        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" id="searchInput" placeholder="Search fair, venue..." oninput="handleSearchInput(event)">
+      <!-- 100% Official Talentbank Filter Section with Searchable Comboboxes -->
+      <section style="margin-bottom: 36px;">
+        <!-- Centered Filter Row (WHEN, STATE, FIELD, RESET FILTERS) -->
+        <div style="display: flex; align-items: flex-end; justify-content: center; gap: 16px; flex-wrap: wrap; max-width: 980px; margin: 0 auto;">
+          
+          <!-- WHEN Column -->
+          <div style="flex: 1; min-width: 130px; max-width: 160px; text-align: left;">
+            <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">WHEN</label>
+            <div class="cf-combobox-wrapper" id="wrapperWhen">
+              <input type="text" id="whenInput" placeholder="All years" class="cf-combobox-input" onfocus="openCombobox('dropdownWhen')" oninput="filterComboboxOptions('dropdownWhen', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownWhen')"></i>
+              <div class="cf-combobox-dropdown" id="dropdownWhen">
+                <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', 'All years')">All years</div>
+                <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', '2026')">2026</div>
+                <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', '2027')">2027</div>
+              </div>
+            </div>
           </div>
 
+          <!-- STATE Column -->
+          <div style="flex: 1.2; min-width: 150px; max-width: 200px; text-align: left;">
+            <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">STATE</label>
+            <div class="cf-combobox-wrapper" id="wrapperState">
+              <input type="text" id="stateInput" placeholder="All states" class="cf-combobox-input" onfocus="openCombobox('dropdownState')" oninput="filterComboboxOptions('dropdownState', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownState')"></i>
+              <div class="cf-combobox-dropdown" id="dropdownState">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- FIELD Column (Broadest) -->
+          <div style="flex: 2.5; min-width: 240px; max-width: 380px; text-align: left;">
+            <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">FIELD</label>
+            <div class="cf-combobox-wrapper" id="wrapperField">
+              <input type="text" id="fieldInput" placeholder="All fields" class="cf-combobox-input" onfocus="openCombobox('dropdownField')" oninput="filterComboboxOptions('dropdownField', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownField')"></i>
+              <div class="cf-combobox-dropdown" id="dropdownField">
+                <!-- Dynamically populated with official 50+ fields -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RESET FILTERS Button -->
+          <div style="padding-bottom: 10px;">
+            <button onclick="resetAllFilters()" class="cf-reset-btn">
+              <i class="fa-solid fa-rotate-left"></i> RESET FILTERS
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Centered Event Counter -->
+        <div style="text-align: center; margin-top: 18px; margin-bottom: 16px;">
+          <span id="eventsShownCount" style="font-size: 13px; font-weight: 600; color: #6b6358;">30 events shown</span>
+        </div>
+
+        <!-- View Switcher Toggle Centered Below Events Shown -->
+        <div style="display: flex; justify-content: center;">
           <div class="view-toggle">
-            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')" title="Card Grid View"><i class="fa-solid fa-border-all"></i> Grid</button>
-            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')" title="Month Calendar View"><i class="fa-regular fa-calendar-days"></i> Agenda</button>
-            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')" title="Monthly Agenda View"><i class="fa-solid fa-list-ul"></i> Calendar</button>
+            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')" title="Cards View"><i class="fa-solid fa-border-all"></i> Cards</button>
+            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')" title="Timeline View"><i class="fa-solid fa-list-ul"></i> Timeline</button>
+            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')" title="Calendar View"><i class="fa-regular fa-calendar-days"></i> Calendar</button>
           </div>
         </div>
       </section>
@@ -97,14 +142,16 @@
         <div class="calendar-header">
           <div style="display: flex; align-items: center; gap: 16px;">
             <h2 class="calendar-month-title" id="calendarMonthTitle">August 2026</h2>
-            <div style="display: flex; gap: 6px;">
-              <button class="btn btn-secondary" onclick="prevCalendarMonth()" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
-              <button class="btn btn-secondary" onclick="todayCalendarMonth()" title="Current Month">Today</button>
-              <button class="btn btn-secondary" onclick="nextCalendarMonth()" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+            <div style="display: flex; gap: 8px;">
+              <button class="cal-nav-btn" onclick="prevCalendarMonth()" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="cal-nav-btn" onclick="todayCalendarMonth()" title="Jump to Nearest Active Event Month"><i class="fa-regular fa-calendar-check" style="color: #b8860b;"></i> Nearest Event</button>
+              <button class="cal-nav-btn" onclick="nextCalendarMonth()" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
           </div>
           <div>
-            <span style="font-size: 13px; color: var(--text-muted);">Click any event tag to view details</span>
+            <div class="cal-view-note">
+              <i class="fa-solid fa-circle-info" style="color: #b8860b;"></i> Click any event tag to view event details
+            </div>
           </div>
         </div>
         <div class="calendar-days-grid" id="calendarGrid"></div>
@@ -233,45 +280,1338 @@
     <i class="fa-solid fa-arrow-up"></i>
   </button>
 
-  <!-- Candidate & Employer Registration Modal -->
+  <!-- Candidate & Employer Registration Modal (Photo 1 Official Replica) -->
   <div class="modal-backdrop" id="regBackdrop" onclick="closeRegModal()"></div>
-  <div class="modal-panel" id="regPanel">
-    <div class="drawer-header">
-      <h2 class="drawer-title" id="regModalTitle">Event Registration</h2>
-      <button type="button" class="close-btn" onclick="closeRegModal()">&times;</button>
+  <div class="modal-panel official-reg-panel" id="regPanel">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+      <h2 class="official-form-title" id="regHeadline">Your Rewarding Career Begins Here</h2>
+      <button type="button" onclick="closeRegModal()" style="background: none; border: none; font-size: 24px; color: #888888; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
     </div>
 
     <form id="regForm" onsubmit="handleRegistrationSubmit(event)">
       <input type="hidden" id="regEventId">
       <input type="hidden" id="regType">
 
-      <div style="background: rgba(248, 244, 236, 0.08); padding: 14px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid rgba(201, 166, 107, 0.3);">
-        <div style="font-weight: 700; font-size: 15px; font-family: var(--font-serif);" id="regEventName">Event Name</div>
-        <div style="font-size: 12px; color: var(--champagne);" id="regTypeName">Candidate Ticket</div>
+      <div style="background: #f8f9fa; padding: 10px 14px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e9ecef;">
+        <div style="font-weight: 700; font-size: 13px; color: #0a1f44;" id="regEventName">Event Name</div>
+        <div style="font-size: 11px; color: #6b6358; font-weight: 600;" id="regTypeName">Candidate Free Entry Pass</div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Full Name</label>
-        <input type="text" class="form-input" id="regName" required placeholder="John Doe">
+      <!-- Your Full Name* -->
+      <div class="official-form-group">
+        <label class="official-form-label">Your Full Name*</label>
+        <input type="text" class="official-form-input" id="regName" required placeholder="Type Your Full Name Here">
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Email Address</label>
-        <input type="email" class="form-input" id="regEmail" required placeholder="john@example.com">
+      <!-- Your WhatsApp Number* with Searchable Country Picker -->
+      <div class="official-form-group">
+        <label class="official-form-label">Your WhatsApp Number*</label>
+        <div class="official-phone-wrap" style="position: relative;">
+          <div class="official-phone-prefix" onclick="toggleCountryPicker()" style="cursor: pointer;">
+            <img id="selectedCountryFlag" src="https://assets.swipepages.com/flags/my.svg" alt="MY" style="width: 20px; height: 14px; border-radius: 2px; object-fit: cover;">
+            <span id="selectedCountryCode">+60</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #888; margin-left: 2px;"></i>
+          </div>
+          <input type="tel" class="official-form-input" id="regPhone" required placeholder="123929239">
+
+          <!-- Country Code Picker Dropdown (Exact Photo 1 Match) -->
+          <div class="country-picker-dropdown" id="countryPickerDropdown" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; width: 280px; max-height: 240px; background: #ffffff; border: 1px solid #dcdcdc; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; overflow-y: auto; padding: 10px;">
+            <div style="position: sticky; top: 0; background: #ffffff; padding-bottom: 8px; border-bottom: 1px solid #eee; margin-bottom: 8px;">
+              <input type="text" id="countrySearchInput" placeholder="🔍 Search country..." oninput="filterCountries(this.value)" style="width: 100%; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px;">
+            </div>
+            <div id="countryList">
+              <div class="country-opt" onclick="selectCountry('Andorra(+376)', '+376', 'https://assets.swipepages.com/flags/ad.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ad.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Andorra(+376)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('United Arab Emirates(+971)', '+971', 'https://assets.swipepages.com/flags/ae.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ae.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>United Arab Emirates(+971)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Afghanistan(+93)', '+93', 'https://assets.swipepages.com/flags/af.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/af.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Afghanistan(+93)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Antigua &amp; Barbuda(+1 268)', '+1 268', 'https://assets.swipepages.com/flags/ag.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ag.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Antigua &amp; Barbuda(+1 268)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Anguilla(+1 264)', '+1 264', 'https://assets.swipepages.com/flags/ai.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ai.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Anguilla(+1 264)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Albania(+355)', '+355', 'https://assets.swipepages.com/flags/al.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/al.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Albania(+355)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Armenia(+374)', '+374', 'https://assets.swipepages.com/flags/am.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/am.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Armenia(+374)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Angola(+244)', '+244', 'https://assets.swipepages.com/flags/ao.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ao.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Angola(+244)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Antarctica(+8)', '+8', 'https://assets.swipepages.com/flags/aq.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/aq.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Antarctica(+8)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Argentina(+54)', '+54', 'https://assets.swipepages.com/flags/ar.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ar.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Argentina(+54)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Samoa (American)(+1 684)', '+1 684', 'https://assets.swipepages.com/flags/as.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/as.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Samoa (American)(+1 684)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Austria(+43)', '+43', 'https://assets.swipepages.com/flags/at.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/at.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Austria(+43)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Australia(+61)', '+61', 'https://assets.swipepages.com/flags/au.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/au.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Australia(+61)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Aruba(+297)', '+297', 'https://assets.swipepages.com/flags/aw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/aw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Aruba(+297)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Åland Islands(+358 18)', '+358 18', 'https://assets.swipepages.com/flags/ax.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ax.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Åland Islands(+358 18)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Azerbaijan(+994)', '+994', 'https://assets.swipepages.com/flags/az.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/az.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Azerbaijan(+994)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bosnia &amp; Herzegovina(+387)', '+387', 'https://assets.swipepages.com/flags/ba.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ba.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bosnia &amp; Herzegovina(+387)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Barbados(+1 246)', '+1 246', 'https://assets.swipepages.com/flags/bb.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bb.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Barbados(+1 246)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bangladesh(+880)', '+880', 'https://assets.swipepages.com/flags/bd.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bd.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bangladesh(+880)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Belgium(+32)', '+32', 'https://assets.swipepages.com/flags/be.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/be.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Belgium(+32)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Burkina Faso(+226)', '+226', 'https://assets.swipepages.com/flags/bf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Burkina Faso(+226)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bulgaria(+359)', '+359', 'https://assets.swipepages.com/flags/bg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bulgaria(+359)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bahrain(+973)', '+973', 'https://assets.swipepages.com/flags/bh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bahrain(+973)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Burundi(+257)', '+257', 'https://assets.swipepages.com/flags/bi.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bi.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Burundi(+257)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Benin(+229)', '+229', 'https://assets.swipepages.com/flags/bj.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bj.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Benin(+229)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Barthelemy(+590)', '+590', 'https://assets.swipepages.com/flags/bl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Barthelemy(+590)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bermuda(+1 441)', '+1 441', 'https://assets.swipepages.com/flags/bm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bermuda(+1 441)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Brunei(+673)', '+673', 'https://assets.swipepages.com/flags/bn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Brunei(+673)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bolivia(+591)', '+591', 'https://assets.swipepages.com/flags/bo.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bo.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bolivia(+591)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Caribbean NL(+599)', '+599', 'https://assets.swipepages.com/flags/bq.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bq.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Caribbean NL(+599)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Brazil(+55)', '+55', 'https://assets.swipepages.com/flags/br.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/br.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Brazil(+55)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bahamas(+1 242)', '+1 242', 'https://assets.swipepages.com/flags/bs.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bs.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bahamas(+1 242)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Bhutan(+975)', '+975', 'https://assets.swipepages.com/flags/bt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Bhutan(+975)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Botswana(+267)', '+267', 'https://assets.swipepages.com/flags/bw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Botswana(+267)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Belarus(+375)', '+375', 'https://assets.swipepages.com/flags/by.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/by.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Belarus(+375)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Belize(+501)', '+501', 'https://assets.swipepages.com/flags/bz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/bz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Belize(+501)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Canada(+1)', '+1', 'https://assets.swipepages.com/flags/ca.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ca.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Canada(+1)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cocos (Keeling) Islands(+61)', '+61', 'https://assets.swipepages.com/flags/cc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cocos (Keeling) Islands(+61)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Congo (Dem. Rep.)(+243)', '+243', 'https://assets.swipepages.com/flags/cd.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cd.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Congo (Dem. Rep.)(+243)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Central African Rep.(+236)', '+236', 'https://assets.swipepages.com/flags/cf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Central African Rep.(+236)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Congo (Rep.)(+242)', '+242', 'https://assets.swipepages.com/flags/cg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Congo (Rep.)(+242)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Switzerland(+41)', '+41', 'https://assets.swipepages.com/flags/ch.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ch.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Switzerland(+41)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Côte d'Ivoire(+225)', '+225', 'https://assets.swipepages.com/flags/ci.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ci.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Côte d'Ivoire(+225)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cook Islands(+682)', '+682', 'https://assets.swipepages.com/flags/ck.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ck.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cook Islands(+682)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Chile(+56)', '+56', 'https://assets.swipepages.com/flags/cl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Chile(+56)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cameroon(+237)', '+237', 'https://assets.swipepages.com/flags/cm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cameroon(+237)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('China(+86)', '+86', 'https://assets.swipepages.com/flags/cn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>China(+86)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Colombia(+57)', '+57', 'https://assets.swipepages.com/flags/co.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/co.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Colombia(+57)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Costa Rica(+506)', '+506', 'https://assets.swipepages.com/flags/cr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Costa Rica(+506)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cuba(+53)', '+53', 'https://assets.swipepages.com/flags/cu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cuba(+53)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cape Verde(+238)', '+238', 'https://assets.swipepages.com/flags/cv.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cv.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cape Verde(+238)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Curaçao(+599)', '+599', 'https://assets.swipepages.com/flags/cw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Curaçao(+599)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Christmas Island(+61)', '+61', 'https://assets.swipepages.com/flags/cx.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cx.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Christmas Island(+61)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cyprus(+357)', '+357', 'https://assets.swipepages.com/flags/cy.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cy.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cyprus(+357)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Czech Republic(+420)', '+420', 'https://assets.swipepages.com/flags/cz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/cz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Czech Republic(+420)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Germany(+49)', '+49', 'https://assets.swipepages.com/flags/de.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/de.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Germany(+49)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Djibouti(+253)', '+253', 'https://assets.swipepages.com/flags/dj.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/dj.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Djibouti(+253)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Denmark(+45)', '+45', 'https://assets.swipepages.com/flags/dk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/dk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Denmark(+45)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Dominica(+1 767)', '+1 767', 'https://assets.swipepages.com/flags/dm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/dm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Dominica(+1 767)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Dominican Republic(+1 809)', '+1 809', 'https://assets.swipepages.com/flags/do.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/do.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Dominican Republic(+1 809)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Algeria(+213)', '+213', 'https://assets.swipepages.com/flags/dz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/dz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Algeria(+213)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Ecuador(+593)', '+593', 'https://assets.swipepages.com/flags/ec.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ec.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Ecuador(+593)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Estonia(+372)', '+372', 'https://assets.swipepages.com/flags/ee.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ee.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Estonia(+372)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Egypt(+20)', '+20', 'https://assets.swipepages.com/flags/eg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/eg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Egypt(+20)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Western Sahara(+212)', '+212', 'https://assets.swipepages.com/flags/eh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/eh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Western Sahara(+212)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Eritrea(+291)', '+291', 'https://assets.swipepages.com/flags/er.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/er.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Eritrea(+291)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Spain(+34)', '+34', 'https://assets.swipepages.com/flags/es.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/es.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Spain(+34)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Ethiopia(+251)', '+251', 'https://assets.swipepages.com/flags/et.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/et.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Ethiopia(+251)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Finland(+358)', '+358', 'https://assets.swipepages.com/flags/fi.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fi.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Finland(+358)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Fiji(+679)', '+679', 'https://assets.swipepages.com/flags/fj.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fj.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Fiji(+679)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Falkland Islands(+500)', '+500', 'https://assets.swipepages.com/flags/fk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Falkland Islands(+500)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Micronesia(+691)', '+691', 'https://assets.swipepages.com/flags/fm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Micronesia(+691)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Faroe Islands(+298)', '+298', 'https://assets.swipepages.com/flags/fo.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fo.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Faroe Islands(+298)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('France(+33)', '+33', 'https://assets.swipepages.com/flags/fr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/fr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>France(+33)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Gabon(+241)', '+241', 'https://assets.swipepages.com/flags/ga.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ga.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Gabon(+241)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Britain (UK)(+44)', '+44', 'https://assets.swipepages.com/flags/gb.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gb.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Britain (UK)(+44)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Grenada(+1 473)', '+1 473', 'https://assets.swipepages.com/flags/gd.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gd.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Grenada(+1 473)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Georgia(+995)', '+995', 'https://assets.swipepages.com/flags/ge.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ge.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Georgia(+995)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('French Guiana(+594)', '+594', 'https://assets.swipepages.com/flags/gf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>French Guiana(+594)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guernsey(+44 1481)', '+44 1481', 'https://assets.swipepages.com/flags/gg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guernsey(+44 1481)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Ghana(+233)', '+233', 'https://assets.swipepages.com/flags/gh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Ghana(+233)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Gibraltar(+350)', '+350', 'https://assets.swipepages.com/flags/gi.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gi.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Gibraltar(+350)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Greenland(+299)', '+299', 'https://assets.swipepages.com/flags/gl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Greenland(+299)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Gambia(+220)', '+220', 'https://assets.swipepages.com/flags/gm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Gambia(+220)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guinea(+224)', '+224', 'https://assets.swipepages.com/flags/gn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guinea(+224)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guadeloupe(+590)', '+590', 'https://assets.swipepages.com/flags/gp.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gp.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guadeloupe(+590)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Equatorial Guinea(+240)', '+240', 'https://assets.swipepages.com/flags/gq.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gq.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Equatorial Guinea(+240)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Greece(+30)', '+30', 'https://assets.swipepages.com/flags/gr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Greece(+30)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('South Georgia &amp; the South Sandwich Islands(+99)', '+99', 'https://assets.swipepages.com/flags/gs.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gs.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>South Georgia &amp; the South Sandwich Islands(+99)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guatemala(+502)', '+502', 'https://assets.swipepages.com/flags/gt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guatemala(+502)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guam(+1 671)', '+1 671', 'https://assets.swipepages.com/flags/gu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guam(+1 671)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guinea-Bissau(+245)', '+245', 'https://assets.swipepages.com/flags/gw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guinea-Bissau(+245)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Guyana(+592)', '+592', 'https://assets.swipepages.com/flags/gy.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/gy.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Guyana(+592)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Hong Kong(+852)', '+852', 'https://assets.swipepages.com/flags/hk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/hk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Hong Kong(+852)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Honduras(+504)', '+504', 'https://assets.swipepages.com/flags/hn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/hn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Honduras(+504)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Croatia(+385)', '+385', 'https://assets.swipepages.com/flags/hr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/hr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Croatia(+385)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Haiti(+509)', '+509', 'https://assets.swipepages.com/flags/ht.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ht.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Haiti(+509)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Hungary(+36)', '+36', 'https://assets.swipepages.com/flags/hu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/hu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Hungary(+36)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Indonesia(+62)', '+62', 'https://assets.swipepages.com/flags/id.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/id.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Indonesia(+62)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Ireland(+353)', '+353', 'https://assets.swipepages.com/flags/ie.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ie.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Ireland(+353)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Israel(+972)', '+972', 'https://assets.swipepages.com/flags/il.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/il.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Israel(+972)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Isle of Man(+44 1624)', '+44 1624', 'https://assets.swipepages.com/flags/im.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/im.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Isle of Man(+44 1624)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('India(+91)', '+91', 'https://assets.swipepages.com/flags/in.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/in.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>India(+91)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('British Indian Ocean Territory(+246)', '+246', 'https://assets.swipepages.com/flags/io.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/io.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>British Indian Ocean Territory(+246)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Iraq(+964)', '+964', 'https://assets.swipepages.com/flags/iq.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/iq.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Iraq(+964)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Iran(+98)', '+98', 'https://assets.swipepages.com/flags/ir.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ir.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Iran(+98)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Iceland(+354)', '+354', 'https://assets.swipepages.com/flags/is.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/is.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Iceland(+354)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Italy(+39)', '+39', 'https://assets.swipepages.com/flags/it.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/it.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Italy(+39)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Jersey(+44 1534)', '+44 1534', 'https://assets.swipepages.com/flags/je.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/je.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Jersey(+44 1534)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Jamaica(+1 876)', '+1 876', 'https://assets.swipepages.com/flags/jm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/jm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Jamaica(+1 876)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Jordan(+962)', '+962', 'https://assets.swipepages.com/flags/jo.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/jo.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Jordan(+962)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Japan(+81)', '+81', 'https://assets.swipepages.com/flags/jp.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/jp.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Japan(+81)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Kenya(+254)', '+254', 'https://assets.swipepages.com/flags/ke.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ke.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Kenya(+254)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Kyrgyzstan(+996)', '+996', 'https://assets.swipepages.com/flags/kg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Kyrgyzstan(+996)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cambodia(+855)', '+855', 'https://assets.swipepages.com/flags/kh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cambodia(+855)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Kiribati(+686)', '+686', 'https://assets.swipepages.com/flags/ki.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ki.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Kiribati(+686)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Comoros(+269)', '+269', 'https://assets.swipepages.com/flags/km.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/km.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Comoros(+269)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Kitts &amp; Nevis(+1 869)', '+1 869', 'https://assets.swipepages.com/flags/kn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Kitts &amp; Nevis(+1 869)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Korea (North)(+850)', '+850', 'https://assets.swipepages.com/flags/kp.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kp.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Korea (North)(+850)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Korea (South)(+82)', '+82', 'https://assets.swipepages.com/flags/kr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Korea (South)(+82)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Kuwait(+965)', '+965', 'https://assets.swipepages.com/flags/kw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Kuwait(+965)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Cayman Islands(+1 345)', '+1 345', 'https://assets.swipepages.com/flags/ky.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ky.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Cayman Islands(+1 345)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Kazakhstan(+7)', '+7', 'https://assets.swipepages.com/flags/kz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/kz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Kazakhstan(+7)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Laos(+856)', '+856', 'https://assets.swipepages.com/flags/la.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/la.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Laos(+856)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Lebanon(+961)', '+961', 'https://assets.swipepages.com/flags/lb.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lb.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Lebanon(+961)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Lucia(+1 758)', '+1 758', 'https://assets.swipepages.com/flags/lc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Lucia(+1 758)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Liechtenstein(+423)', '+423', 'https://assets.swipepages.com/flags/li.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/li.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Liechtenstein(+423)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Sri Lanka(+94)', '+94', 'https://assets.swipepages.com/flags/lk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Sri Lanka(+94)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Liberia(+231)', '+231', 'https://assets.swipepages.com/flags/lr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Liberia(+231)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Lesotho(+266)', '+266', 'https://assets.swipepages.com/flags/ls.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ls.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Lesotho(+266)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Lithuania(+370)', '+370', 'https://assets.swipepages.com/flags/lt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Lithuania(+370)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Luxembourg(+352)', '+352', 'https://assets.swipepages.com/flags/lu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Luxembourg(+352)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Latvia(+371)', '+371', 'https://assets.swipepages.com/flags/lv.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/lv.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Latvia(+371)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Libya(+218)', '+218', 'https://assets.swipepages.com/flags/ly.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ly.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Libya(+218)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Morocco(+212)', '+212', 'https://assets.swipepages.com/flags/ma.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ma.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Morocco(+212)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Monaco(+377)', '+377', 'https://assets.swipepages.com/flags/mc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Monaco(+377)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Moldova(+373)', '+373', 'https://assets.swipepages.com/flags/md.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/md.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Moldova(+373)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Montenegro(+382)', '+382', 'https://assets.swipepages.com/flags/me.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/me.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Montenegro(+382)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Martin (French)(+590)', '+590', 'https://assets.swipepages.com/flags/mf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Martin (French)(+590)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Madagascar(+261)', '+261', 'https://assets.swipepages.com/flags/mg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Madagascar(+261)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Marshall Islands(+692)', '+692', 'https://assets.swipepages.com/flags/mh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Marshall Islands(+692)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('North Macedonia(+389)', '+389', 'https://assets.swipepages.com/flags/mk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>North Macedonia(+389)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mali(+223)', '+223', 'https://assets.swipepages.com/flags/ml.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ml.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mali(+223)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Myanmar (Burma)(+95)', '+95', 'https://assets.swipepages.com/flags/mm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Myanmar (Burma)(+95)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mongolia(+976)', '+976', 'https://assets.swipepages.com/flags/mn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mongolia(+976)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Macau(+853)', '+853', 'https://assets.swipepages.com/flags/mo.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mo.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Macau(+853)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Northern Mariana Islands(+ 1 670)', '+ 1 670', 'https://assets.swipepages.com/flags/mp.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mp.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Northern Mariana Islands(+ 1 670)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Martinique(+596)', '+596', 'https://assets.swipepages.com/flags/mq.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mq.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Martinique(+596)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mauritania(+222)', '+222', 'https://assets.swipepages.com/flags/mr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mauritania(+222)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Montserrat(+1 664)', '+1 664', 'https://assets.swipepages.com/flags/ms.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ms.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Montserrat(+1 664)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Malta(+356)', '+356', 'https://assets.swipepages.com/flags/mt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Malta(+356)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mauritius(+230)', '+230', 'https://assets.swipepages.com/flags/mu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mauritius(+230)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Maldives(+960)', '+960', 'https://assets.swipepages.com/flags/mv.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mv.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Maldives(+960)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Malawi(+265)', '+265', 'https://assets.swipepages.com/flags/mw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Malawi(+265)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mexico(+52)', '+52', 'https://assets.swipepages.com/flags/mx.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mx.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mexico(+52)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Malaysia(+60)', '+60', 'https://assets.swipepages.com/flags/my.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/my.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Malaysia(+60)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mozambique(+258)', '+258', 'https://assets.swipepages.com/flags/mz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/mz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mozambique(+258)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Namibia(+264)', '+264', 'https://assets.swipepages.com/flags/na.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/na.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Namibia(+264)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('New Caledonia(+687)', '+687', 'https://assets.swipepages.com/flags/nc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>New Caledonia(+687)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Niger(+227)', '+227', 'https://assets.swipepages.com/flags/ne.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ne.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Niger(+227)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Norfolk Island(+672)', '+672', 'https://assets.swipepages.com/flags/nf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Norfolk Island(+672)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Nigeria(+234)', '+234', 'https://assets.swipepages.com/flags/ng.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ng.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Nigeria(+234)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Nicaragua(+505)', '+505', 'https://assets.swipepages.com/flags/ni.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ni.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Nicaragua(+505)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Netherlands(+31)', '+31', 'https://assets.swipepages.com/flags/nl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Netherlands(+31)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Norway(+47)', '+47', 'https://assets.swipepages.com/flags/no.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/no.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Norway(+47)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Nepal(+977)', '+977', 'https://assets.swipepages.com/flags/np.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/np.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Nepal(+977)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Nauru(+674)', '+674', 'https://assets.swipepages.com/flags/nr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Nauru(+674)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Niue(+683)', '+683', 'https://assets.swipepages.com/flags/nu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Niue(+683)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('New Zealand(+64)', '+64', 'https://assets.swipepages.com/flags/nz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/nz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>New Zealand(+64)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Oman(+968)', '+968', 'https://assets.swipepages.com/flags/om.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/om.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Oman(+968)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Panama(+507)', '+507', 'https://assets.swipepages.com/flags/pa.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pa.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Panama(+507)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Peru(+51)', '+51', 'https://assets.swipepages.com/flags/pe.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pe.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Peru(+51)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('French Polynesia(+689)', '+689', 'https://assets.swipepages.com/flags/pf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>French Polynesia(+689)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Papua New Guinea(+675)', '+675', 'https://assets.swipepages.com/flags/pg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Papua New Guinea(+675)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Philippines(+63)', '+63', 'https://assets.swipepages.com/flags/ph.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ph.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Philippines(+63)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Pakistan(+92)', '+92', 'https://assets.swipepages.com/flags/pk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Pakistan(+92)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Poland(+48)', '+48', 'https://assets.swipepages.com/flags/pl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Poland(+48)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Pierre &amp; Miquelon(+508)', '+508', 'https://assets.swipepages.com/flags/pm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Pierre &amp; Miquelon(+508)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Pitcairn(+870)', '+870', 'https://assets.swipepages.com/flags/pn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Pitcairn(+870)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Puerto Rico(+1 787)', '+1 787', 'https://assets.swipepages.com/flags/pr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Puerto Rico(+1 787)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Palestine(+970)', '+970', 'https://assets.swipepages.com/flags/ps.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ps.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Palestine(+970)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Portugal(+351)', '+351', 'https://assets.swipepages.com/flags/pt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Portugal(+351)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Palau(+680)', '+680', 'https://assets.swipepages.com/flags/pw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/pw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Palau(+680)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Paraguay(+595)', '+595', 'https://assets.swipepages.com/flags/py.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/py.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Paraguay(+595)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Qatar(+974)', '+974', 'https://assets.swipepages.com/flags/qa.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/qa.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Qatar(+974)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Réunion(+262)', '+262', 'https://assets.swipepages.com/flags/re.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/re.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Réunion(+262)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Romania(+40)', '+40', 'https://assets.swipepages.com/flags/ro.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ro.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Romania(+40)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Serbia(+381)', '+381', 'https://assets.swipepages.com/flags/rs.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/rs.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Serbia(+381)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Russia(+7)', '+7', 'https://assets.swipepages.com/flags/ru.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ru.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Russia(+7)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Rwanda(+250)', '+250', 'https://assets.swipepages.com/flags/rw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/rw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Rwanda(+250)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Saudi Arabia(+966)', '+966', 'https://assets.swipepages.com/flags/sa.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sa.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Saudi Arabia(+966)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Solomon Islands(+677)', '+677', 'https://assets.swipepages.com/flags/sb.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sb.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Solomon Islands(+677)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Seychelles(+248)', '+248', 'https://assets.swipepages.com/flags/sc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Seychelles(+248)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Sudan(+249)', '+249', 'https://assets.swipepages.com/flags/sd.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sd.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Sudan(+249)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Sweden(+46)', '+46', 'https://assets.swipepages.com/flags/se.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/se.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Sweden(+46)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Singapore(+65)', '+65', 'https://assets.swipepages.com/flags/sg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Singapore(+65)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Helena(+290)', '+290', 'https://assets.swipepages.com/flags/sh.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sh.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Helena(+290)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Slovenia(+386)', '+386', 'https://assets.swipepages.com/flags/si.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/si.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Slovenia(+386)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Svalbard &amp; Jan Mayen(+47)', '+47', 'https://assets.swipepages.com/flags/sj.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sj.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Svalbard &amp; Jan Mayen(+47)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Slovakia(+421)', '+421', 'https://assets.swipepages.com/flags/sk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Slovakia(+421)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Sierra Leone(+232)', '+232', 'https://assets.swipepages.com/flags/sl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Sierra Leone(+232)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('San Marino(+378)', '+378', 'https://assets.swipepages.com/flags/sm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>San Marino(+378)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Senegal(+221)', '+221', 'https://assets.swipepages.com/flags/sn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Senegal(+221)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Somalia(+252)', '+252', 'https://assets.swipepages.com/flags/so.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/so.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Somalia(+252)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Suriname(+597)', '+597', 'https://assets.swipepages.com/flags/sr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Suriname(+597)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('South Sudan(+211)', '+211', 'https://assets.swipepages.com/flags/ss.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ss.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>South Sudan(+211)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Sao Tome &amp; Principe(+239)', '+239', 'https://assets.swipepages.com/flags/st.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/st.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Sao Tome &amp; Principe(+239)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('El Salvador(+503)', '+503', 'https://assets.swipepages.com/flags/sv.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sv.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>El Salvador(+503)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Maarten (Dutch)(+599)', '+599', 'https://assets.swipepages.com/flags/sx.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sx.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Maarten (Dutch)(+599)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Syria(+963)', '+963', 'https://assets.swipepages.com/flags/sy.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sy.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Syria(+963)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Eswatini (Swaziland)(+268)', '+268', 'https://assets.swipepages.com/flags/sz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/sz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Eswatini (Swaziland)(+268)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Turks &amp; Caicos Is(+1 649)', '+1 649', 'https://assets.swipepages.com/flags/tc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Turks &amp; Caicos Is(+1 649)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Chad(+235)', '+235', 'https://assets.swipepages.com/flags/td.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/td.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Chad(+235)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('French Southern Territories(+99)', '+99', 'https://assets.swipepages.com/flags/tf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>French Southern Territories(+99)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Togo(+228)', '+228', 'https://assets.swipepages.com/flags/tg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Togo(+228)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Thailand(+66)', '+66', 'https://assets.swipepages.com/flags/th.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/th.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Thailand(+66)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tajikistan(+992)', '+992', 'https://assets.swipepages.com/flags/tj.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tj.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tajikistan(+992)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tokelau(+690)', '+690', 'https://assets.swipepages.com/flags/tk.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tk.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tokelau(+690)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('East Timor(+670)', '+670', 'https://assets.swipepages.com/flags/tl.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tl.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>East Timor(+670)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Turkmenistan(+993)', '+993', 'https://assets.swipepages.com/flags/tm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Turkmenistan(+993)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tunisia(+216)', '+216', 'https://assets.swipepages.com/flags/tn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tunisia(+216)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tonga(+676)', '+676', 'https://assets.swipepages.com/flags/to.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/to.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tonga(+676)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Turkey(+90)', '+90', 'https://assets.swipepages.com/flags/tr.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tr.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Turkey(+90)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Trinidad &amp; Tobago(+1 868)', '+1 868', 'https://assets.swipepages.com/flags/tt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Trinidad &amp; Tobago(+1 868)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tuvalu(+688)', '+688', 'https://assets.swipepages.com/flags/tv.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tv.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tuvalu(+688)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Taiwan(+886)', '+886', 'https://assets.swipepages.com/flags/tw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Taiwan(+886)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Tanzania(+255)', '+255', 'https://assets.swipepages.com/flags/tz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/tz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Tanzania(+255)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Ukraine(+380)', '+380', 'https://assets.swipepages.com/flags/ua.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ua.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Ukraine(+380)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Uganda(+256)', '+256', 'https://assets.swipepages.com/flags/ug.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ug.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Uganda(+256)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('US minor outlying islands(+1)', '+1', 'https://assets.swipepages.com/flags/um.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/um.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>US minor outlying islands(+1)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('United States(+1)', '+1', 'https://assets.swipepages.com/flags/us.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/us.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>United States(+1)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Uruguay(+598)', '+598', 'https://assets.swipepages.com/flags/uy.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/uy.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Uruguay(+598)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Uzbekistan(+998)', '+998', 'https://assets.swipepages.com/flags/uz.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/uz.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Uzbekistan(+998)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Vatican City(+379)', '+379', 'https://assets.swipepages.com/flags/va.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/va.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Vatican City(+379)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('St Vincent(+1 784)', '+1 784', 'https://assets.swipepages.com/flags/vc.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/vc.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>St Vincent(+1 784)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Venezuela(+58)', '+58', 'https://assets.swipepages.com/flags/ve.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ve.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Venezuela(+58)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Virgin Islands (UK)(+1 284)', '+1 284', 'https://assets.swipepages.com/flags/vg.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/vg.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Virgin Islands (UK)(+1 284)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Virgin Islands (US)(+1 340)', '+1 340', 'https://assets.swipepages.com/flags/vi.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/vi.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Virgin Islands (US)(+1 340)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Vietnam(+84)', '+84', 'https://assets.swipepages.com/flags/vn.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/vn.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Vietnam(+84)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Vanuatu(+678)', '+678', 'https://assets.swipepages.com/flags/vu.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/vu.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Vanuatu(+678)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Wallis &amp; Futuna(+681)', '+681', 'https://assets.swipepages.com/flags/wf.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/wf.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Wallis &amp; Futuna(+681)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Samoa (western)(+685)', '+685', 'https://assets.swipepages.com/flags/ws.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ws.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Samoa (western)(+685)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Yemen(+967)', '+967', 'https://assets.swipepages.com/flags/ye.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/ye.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Yemen(+967)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Mayotte(+262)', '+262', 'https://assets.swipepages.com/flags/yt.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/yt.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Mayotte(+262)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('South Africa(+27)', '+27', 'https://assets.swipepages.com/flags/za.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/za.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>South Africa(+27)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Zambia(+260)', '+260', 'https://assets.swipepages.com/flags/zm.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/zm.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Zambia(+260)</span>
+              </div>
+              <div class="country-opt" onclick="selectCountry('Zimbabwe(+263)', '+263', 'https://assets.swipepages.com/flags/zw.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+                <img src="https://assets.swipepages.com/flags/zw.svg" style="width: 20px; height: 14px; object-fit: cover;">
+                <span>Zimbabwe(+263)</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">University / Company</label>
-        <input type="text" class="form-input" id="regOrg" placeholder="e.g. Universiti Malaya or Tech Corp">
+      <!-- Your Email Address* -->
+      <div class="official-form-group">
+        <label class="official-form-label">Your Email Address*</label>
+        <input type="email" class="official-form-input" id="regEmail" required placeholder="Type Your Email Address Here">
       </div>
 
-      <button type="submit" class="btn-red-action" style="width: 100%; justify-content: center; margin-top: 10px;">Confirm Registration</button>
+      <!-- Your Age* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Your Age*</label>
+        <select class="official-form-select" id="regAge" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="16 &amp; Below">16 &amp; Below</option>
+          <option value="17">17</option>
+          <option value="18">18</option>
+          <option value="19">19</option>
+          <option value="20">20</option>
+          <option value="21">21</option>
+          <option value="22">22</option>
+          <option value="23">23</option>
+          <option value="24">24</option>
+          <option value="25">25</option>
+          <option value="26">26</option>
+          <option value="27">27</option>
+          <option value="28">28</option>
+          <option value="29">29</option>
+          <option value="30">30</option>
+          <option value="31">31</option>
+          <option value="32">32</option>
+          <option value="33">33</option>
+          <option value="34">34</option>
+          <option value="35">35</option>
+          <option value="36">36</option>
+          <option value="37">37</option>
+          <option value="38">38</option>
+          <option value="39">39</option>
+          <option value="40">40</option>
+          <option value="41">41</option>
+          <option value="42">42</option>
+          <option value="43">43</option>
+          <option value="44">44</option>
+          <option value="45">45</option>
+          <option value="46">46</option>
+          <option value="47">47</option>
+          <option value="48">48</option>
+          <option value="49">49</option>
+          <option value="50">50</option>
+          <option value="51">51</option>
+          <option value="52">52</option>
+          <option value="53">53</option>
+          <option value="54">54</option>
+          <option value="55">55</option>
+          <option value="56">56</option>
+          <option value="57">57</option>
+          <option value="58">58</option>
+          <option value="59">59</option>
+          <option value="60 &amp; Above">60 &amp; Above</option>
+        </select>
+      </div>
+
+      <!-- Profile Type* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Profile Type*</label>
+        <select class="official-form-select" id="regProfileType" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="University Student">University Student</option>
+          <option value="Already Graduated (Looking for Job)">Already Graduated (Looking for Job)</option>
+          <option value="Working Adult (Less than 2 Years Experience)">Working Adult (Less than 2 Years Experience)</option>
+          <option value="Working Adult (2-5 Years Experience)">Working Adult (2-5 Years Experience)</option>
+          <option value="Working Adult (More than 5 Years Experience)">Working Adult (More than 5 Years Experience)</option>
+          <option value="Persons with Disabilities (PwDs)">Persons with Disabilities (PwDs)</option>
+          <option value="School Leaver">School Leaver</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <!-- Field of Study* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Field of Study*</label>
+        <select class="official-form-select" id="regFieldOfStudy" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="Agriculture: Agricultural">Agriculture: Agricultural</option>
+          <option value="Agriculture: Fisheries">Agriculture: Fisheries</option>
+          <option value="Agriculture: Forestry">Agriculture: Forestry</option>
+          <option value="Agriculture: Horticulture">Agriculture: Horticulture</option>
+          <option value="Arts: Design &amp; Media">Arts: Design &amp; Media</option>
+          <option value="Arts: Fashion &amp; Lifestyle">Arts: Fashion &amp; Lifestyle</option>
+          <option value="Arts: Film &amp; Screen Studies">Arts: Film &amp; Screen Studies</option>
+          <option value="Arts: Fine Arts &amp; Craft Skills">Arts: Fine Arts &amp; Craft Skills</option>
+          <option value="Arts: Music &amp; Performing">Arts: Music &amp; Performing</option>
+          <option value="Built: Architecture">Built: Architecture</option>
+          <option value="Built: Building &amp; Construction">Built: Building &amp; Construction</option>
+          <option value="Built: Quantity Surveying">Built: Quantity Surveying</option>
+          <option value="Built: Urban &amp; Regional Planning">Built: Urban &amp; Regional Planning</option>
+          <option value="Business: Accounting &amp; Finance">Business: Accounting &amp; Finance</option>
+          <option value="Business: Management &amp; Administration">Business: Management &amp; Administration</option>
+          <option value="Business: Marketing &amp; Advertising">Business: Marketing &amp; Advertising</option>
+          <option value="Business: Sales &amp; Business Development">Business: Sales &amp; Business Development</option>
+          <option value="Business: Secretarial &amp; Office Management">Business: Secretarial &amp; Office Management</option>
+          <option value="Communication: Journalism &amp; Reporting">Communication: Journalism &amp; Reporting</option>
+          <option value="Communication: Library &amp; Information">Communication: Library &amp; Information</option>
+          <option value="Communication: Media &amp; Public Relation">Communication: Media &amp; Public Relation</option>
+          <option value="Computing: Computer Science">Computing: Computer Science</option>
+          <option value="Computing: Information Technology &amp; System">Computing: Information Technology &amp; System</option>
+          <option value="Computing: Software Engineering">Computing: Software Engineering</option>
+          <option value="Education: Early Childhood Education">Education: Early Childhood Education</option>
+          <option value="Education: Education">Education: Education</option>
+          <option value="Engineering: Aerospace &amp; Aeronautical">Engineering: Aerospace &amp; Aeronautical</option>
+          <option value="Engineering: Automotive">Engineering: Automotive</option>
+          <option value="Engineering: Biomedical">Engineering: Biomedical</option>
+          <option value="Engineering: Chemical &amp; Energy">Engineering: Chemical &amp; Energy</option>
+          <option value="Engineering: Civil &amp; Environmental">Engineering: Civil &amp; Environmental</option>
+          <option value="Engineering: Electrical &amp; Electronic">Engineering: Electrical &amp; Electronic</option>
+          <option value="Engineering: Industrial &amp; Manufacturing">Engineering: Industrial &amp; Manufacturing</option>
+          <option value="Engineering: Marine">Engineering: Marine</option>
+          <option value="Engineering: Materials &amp; Mineral Resources">Engineering: Materials &amp; Mineral Resources</option>
+          <option value="Engineering: Mechanical &amp; Mechatronic">Engineering: Mechanical &amp; Mechatronic</option>
+          <option value="Food Science &amp; Technology">Food Science &amp; Technology</option>
+          <option value="Health: Counselling &amp; Social Work">Health: Counselling &amp; Social Work</option>
+          <option value="Health: Dentistry">Health: Dentistry</option>
+          <option value="Health: Medical Diagnostic &amp; Treatment">Health: Medical Diagnostic &amp; Treatment</option>
+          <option value="Health: Medicine &amp; Surgery">Health: Medicine &amp; Surgery</option>
+          <option value="Health: Nursing &amp; Medical Assistance">Health: Nursing &amp; Medical Assistance</option>
+          <option value="Health: Pharmaceutical">Health: Pharmaceutical</option>
+          <option value="Health: Therapy &amp; Rehabilitation">Health: Therapy &amp; Rehabilitation</option>
+          <option value="Hospitality: Culinary Arts">Hospitality: Culinary Arts</option>
+          <option value="Hospitality: Hospitality &amp; Tourism">Hospitality: Hospitality &amp; Tourism</option>
+          <option value="Humanities: History &amp; Archaelogy">Humanities: History &amp; Archaelogy</option>
+          <option value="Humanities: Islamic Studies">Humanities: Islamic Studies</option>
+          <option value="Humanities: Religion &amp; Theology">Humanities: Religion &amp; Theology</option>
+          <option value="Language &amp; Literacy">Language &amp; Literacy</option>
+          <option value="Law">Law</option>
+          <option value="Science: Biology">Science: Biology</option>
+          <option value="Science: Chemistry">Science: Chemistry</option>
+          <option value="Science: Physics">Science: Physics</option>
+          <option value="Science: Earth &amp; Environmental">Science: Earth &amp; Environmental</option>
+          <option value="Science: Mathematics &amp; Statistics">Science: Mathematics &amp; Statistics</option>
+          <option value="Services: Hair &amp; Beauty Services">Services: Hair &amp; Beauty Services</option>
+          <option value="Services: Health &amp; Safety">Services: Health &amp; Safety</option>
+          <option value="Services: Sport &amp; Fitness">Services: Sport &amp; Fitness</option>
+          <option value="Services: Strategy &amp; Defence">Services: Strategy &amp; Defence</option>
+          <option value="Services: Transportation &amp; Logistics">Services: Transportation &amp; Logistics</option>
+          <option value="Social Science: Economics">Social Science: Economics</option>
+          <option value="Social Science: Political Sciences &amp; Public Policy">Social Science: Political Sciences &amp; Public Policy</option>
+          <option value="Social Science: Psychology">Social Science: Psychology</option>
+          <option value="Social Science: Sociology &amp; Cultural Studies">Social Science: Sociology &amp; Cultural Studies</option>
+          <option value="Veterinary">Veterinary</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <!-- Job Experience / Level* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Job Experience*</label>
+        <select class="official-form-select" id="regExperience" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="Student">Student</option>
+          <option value="Trainee/Intern">Trainee/Intern</option>
+          <option value="Fresh Graduate">Fresh Graduate</option>
+          <option value="Junior">Junior</option>
+          <option value="Senior">Senior</option>
+          <option value="Manager">Manager</option>
+          <option value="Director">Director</option>
+          <option value="VP">VP</option>
+          <option value="C-Suite">C-Suite</option>
+          <option value="Partner">Partner</option>
+          <option value="Founder">Founder</option>
+        </select>
+      </div>
+
+      <!-- Arrival Time* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Arrival Time*</label>
+        <select class="official-form-select" id="regArrivalTime" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="Approximately 9:00 AM">Approximately 9:00 AM</option>
+          <option value="Approximately 10:00 AM">Approximately 10:00 AM</option>
+          <option value="Approximately 11:00 AM">Approximately 11:00 AM</option>
+          <option value="Approximately 12:00 PM">Approximately 12:00 PM</option>
+          <option value="Approximately 1:00 PM">Approximately 1:00 PM</option>
+          <option value="Approximately 2:00 PM">Approximately 2:00 PM</option>
+          <option value="Approximately 3:00 PM">Approximately 3:00 PM</option>
+        </select>
+      </div>
+
+      <!-- Your LinkedIn URL (If Any) -->
+      <div class="official-form-group">
+        <label class="official-form-label">Your LinkedIn URL (If Any)</label>
+        <input type="text" class="official-form-input" id="regLinkedin" placeholder="https://linkedin.com/in/yourprofile">
+      </div>
+
+      <!-- How Did You Find Out About This Event* (Exact Official SwipePages Match) -->
+      <div class="official-form-group">
+        <label class="official-form-label">How Did You Find Out About This Event*</label>
+        <select class="official-form-select" id="regSource" required>
+          <option value="" disabled selected>Please Select One</option>
+          <option value="Billboard">Billboard</option>
+          <option value="Email">Email</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Instagram">Instagram</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="REDnote (xiaohongshu)">REDnote (xiaohongshu)</option>
+          <option value="Referral Program (Share &amp; Win)">Referral Program (Share &amp; Win)</option>
+          <option value="Roadside Bunting">Roadside Bunting</option>
+          <option value="Roadshow">Roadshow</option>
+          <option value="University Career Services Centre">University Career Services Centre</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Website">Website</option>
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="Word of Mouth">Word of Mouth</option>
+          <option value="X">X</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <button type="submit" class="official-submit-btn">
+        <div style="font-size: 19px; font-weight: 800; line-height: 1.1;">Register Now</div>
+        <div style="font-size: 11px; font-weight: 500; opacity: 0.95; margin-top: 3px;">It's Complimentary!</div>
+      </button>
     </form>
+  </div>
+
+  <!-- Registration Success Ticket Confirmation Modal -->
+  <div class="modal-backdrop" id="ticketBackdrop" onclick="closeTicketModal()"></div>
+  <div class="modal-panel official-ticket-panel" id="ticketPanel" style="max-width: 440px; background: #ffffff !important; color: #1a1a1a !important; border-radius: 16px !important; padding: 28px !important; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.3) !important;">
+    <div style="width: 60px; height: 60px; background: #e6f7ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #00b000; font-size: 28px;">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <h3 style="font-size: 20px; font-weight: 800; color: #111; margin-bottom: 4px;">Registration Confirmed!</h3>
+    <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Your Official Talentbank Digital Entry Pass has been generated.</p>
+
+    <!-- Ticket Badge Card -->
+    <div style="background: #f8f9fa; border: 1.5px dashed #00b000; border-radius: 12px; padding: 18px; text-align: left; margin-bottom: 20px; position: relative;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="background: #00b000; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase;">OFFICIAL ENTRY PASS</span>
+        <span style="font-size: 11px; font-weight: 700; color: #888;" id="ticketId">#TB-2026-9481</span>
+      </div>
+      <div style="font-size: 16px; font-weight: 800; color: #0a1f44; margin-bottom: 4px;" id="ticketCandidateName">Low Horng Jiun</div>
+      <div style="font-size: 13px; font-weight: 700; color: #111; margin-bottom: 8px;" id="ticketEventTitle">Kuala Lumpur Creative Fair</div>
+      <div style="font-size: 12px; color: #555; margin-bottom: 4px;" id="ticketEventTime"><i class="fa-regular fa-clock" style="color: #00b000; margin-right: 4px;"></i> Thu, Oct 15, 2026 @ 10:00 AM</div>
+      <div style="font-size: 12px; color: #555;" id="ticketEventVenue"><i class="fa-solid fa-location-dot" style="color: #00b000; margin-right: 4px;"></i> Mid Valley Exhibition Centre (Hall 1 & 2)</div>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button type="button" onclick="openCalendarModalFromTicket()" style="flex: 1; padding: 12px; background: #0a1f44; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+        <i class="fa-regular fa-calendar-plus"></i> Add to Calendar
+      </button>
+      <button type="button" onclick="closeTicketModal()" style="padding: 12px 20px; background: #e9ecef; color: #333; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Add to Calendar Modal (Clean Official Light Theme) -->
+  <div class="modal-backdrop" id="calBackdrop" onclick="closeCalendarModal()"></div>
+  <div class="modal-panel official-cal-panel" id="calPanel">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+      <h3 style="font-size: 20px; font-weight: 800; color: #111; display: flex; align-items: center; gap: 8px; margin: 0;">
+        <i class="fa-regular fa-calendar-plus" style="color: #00b000;"></i> Add to Calendar
+      </h3>
+      <button type="button" onclick="closeCalendarModal()" style="background: none; border: none; font-size: 24px; color: #888888; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 14px 16px; border-radius: 10px; margin: 16px 0 20px; border: 1px solid #e9ecef; text-align: left;">
+      <div style="font-weight: 800; font-size: 15px; color: #0a1f44; margin-bottom: 4px;" id="calEventTitle">Event Title</div>
+      <div style="font-size: 12px; color: #6b6358; font-weight: 600;" id="calEventTime">Date & Venue</div>
+    </div>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a id="btnGCal" href="#" target="_blank" class="cal-option-btn">
+        <i class="fa-brands fa-google" style="color: #4285F4; font-size: 18px;"></i>
+        <span>Google Calendar <small>(Browser)</small></span>
+      </a>
+      <a id="btnAppleCal" href="#" class="cal-option-btn">
+        <i class="fa-brands fa-apple" style="font-size: 20px; color: #111111;"></i>
+        <span>Apple Calendar / Mac <small>(.ics)</small></span>
+      </a>
+      <a id="btnOutlookCal" href="#" class="cal-option-btn">
+        <i class="fa-brands fa-microsoft" style="color: #0078D4; font-size: 18px;"></i>
+        <span>Microsoft Outlook <small>(.ics)</small></span>
+      </a>
+      <a id="btnYahooCal" href="#" target="_blank" class="cal-option-btn">
+        <i class="fa-brands fa-yahoo" style="color: #6001D2; font-size: 18px;"></i>
+        <span>Yahoo Calendar <small>(Browser)</small></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Event Detail Card Modal (Pops up full event details card) -->
+  <div class="modal-backdrop" id="detailBackdrop" onclick="closeEventDetailModal()"></div>
+  <div class="modal-panel" id="detailPanel" style="max-width: 480px; padding: 0; overflow: hidden; border-radius: 16px; background: #ffffff;">
+    <div style="position: relative;">
+      <button type="button" onclick="closeEventDetailModal()" style="position: absolute; top: 12px; right: 12px; z-index: 10; background: rgba(0,0,0,0.5); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">&times;</button>
+      <div id="detailCardContent"></div>
+    </div>
   </div>
 
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

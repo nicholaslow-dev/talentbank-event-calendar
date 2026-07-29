@@ -311,23 +311,55 @@ header.v6-header {
 .btn-gold-action {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  background: #c9a66b;
-  color: var(--navy-900);
-  font-size: 11px;
-  font-weight: 700;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 20px;
+  background: #d8b138;
+  color: #0b1e3d;
+  font-size: 11.5px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  border: 1px solid #c9a66b;
-  border-radius: var(--radius-sm);
+  letter-spacing: 0.06em;
+  border: 1px solid #d8b138;
+  border-radius: 12px;
   cursor: pointer;
   text-decoration: none;
-  transition: var(--transition);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(216, 177, 56, 0.2);
 }
 .btn-gold-action:hover {
-  background: var(--champagne);
-  border-color: var(--champagne);
+  background: #e4be42;
+  border-color: #e4be42;
+  transform: translateY(-1px);
+}
+
+.btn-red-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 20px;
+  background: #d82424;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid #d82424;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(216, 36, 36, 0.2);
+}
+.btn-red-action:hover {
+  background: #e62b2b;
+  border-color: #e62b2b;
+  transform: translateY(-1px);
 }
 
 .hero-meta-note {
@@ -507,6 +539,92 @@ header.v6-header {
   color: var(--paper);
 }
 
+/* OFFICIAL TALENTBANK COMBOS & SEARCHABLE SELECTS */
+.cf-combobox-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.cf-combobox-input {
+  width: 100%;
+  padding: 10px 36px 10px 16px;
+  background: #ffffff;
+  border: 1px solid #e2ded7;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a1f44;
+  outline: none;
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(10, 31, 68, 0.02);
+}
+.cf-combobox-input:focus {
+  border-color: #c9a66b;
+  box-shadow: 0 0 0 3px rgba(201, 166, 107, 0.15);
+}
+
+.cf-combobox-arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b89253;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.cf-combobox-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2ded7;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(10, 31, 68, 0.12);
+  z-index: 100;
+  display: none;
+}
+.cf-combobox-dropdown.open {
+  display: block;
+}
+
+.cf-option {
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0a1f44;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cf-option:hover {
+  background: rgba(201, 166, 107, 0.12);
+  color: #8c6827;
+  font-weight: 700;
+}
+
+.cf-reset-btn {
+  background: none;
+  border: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #6b6358;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+  padding: 0;
+}
+.cf-reset-btn:hover {
+  color: #d6231f;
+}
+
 /* TIMELINE AGENDA VIEW (Exact Replica of Official Talentbank Site) */
 .timeline-view {
   display: flex;
@@ -529,6 +647,44 @@ header.v6-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.timeline-month-header:hover {
+  background: rgba(201, 166, 107, 0.12);
+}
+
+.timeline-month-block.collapsed .timeline-events-list {
+  display: none;
+}
+
+.timeline-month-block.collapsed .timeline-month-header {
+  border: 1.5px solid #c9a66b;
+  background: linear-gradient(135deg, #fdfbf7 0%, #f7f1e5 100%);
+  border-radius: 10px;
+  padding: 16px 28px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(201, 166, 107, 0.15);
+  transition: all 0.25s ease;
+}
+
+.timeline-month-block.collapsed .timeline-month-header:hover {
+  background: linear-gradient(135deg, #f7f1e5 0%, #ede3d1 100%);
+  border-color: #b8860b;
+  box-shadow: 0 6px 18px rgba(201, 166, 107, 0.25);
+  transform: translateY(-1px);
+}
+
+.timeline-month-block.collapsed .timeline-month-title {
+  color: #0a1f44;
+  font-weight: 600;
+}
+
+.timeline-month-block.collapsed .timeline-month-count {
+  color: #b8860b;
+  font-weight: 800;
 }
 
 .timeline-month-title {
@@ -544,6 +700,9 @@ header.v6-header {
   color: var(--warm-grey);
   text-transform: uppercase;
   letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .timeline-events-list {
@@ -614,20 +773,73 @@ header.v6-header {
   gap: 14px;
 }
 
-.countdown-badge {
+.red-glowing-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: #d92525;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(217, 37, 37, 0.7);
+  animation: pulseDot 1.6s infinite;
+  margin-right: 4px;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(217, 37, 37, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(217, 37, 37, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(217, 37, 37, 0);
+  }
+}
+
+.countdown-badge-urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #d92525;
+}
+
+.countdown-badge-gold {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--red-accent);
+  color: #b8860b;
 }
 
 .timeline-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 180px;
+  width: 230px;
+  min-width: 230px;
+}
+
+.timeline-actions button {
+  width: 100% !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  margin: 0 !important;
 }
 
 /* EVENT CARDS GRID VIEW */
@@ -659,22 +871,29 @@ header.v6-header {
   position: relative;
 }
 
-.status-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+.card-track-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.status-ACTIVE { background: rgba(22, 163, 74, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
-.status-FULLY_BOOKED { background: rgba(217, 119, 6, 0.15); color: var(--accent-yellow); border: 1px solid var(--accent-yellow); }
-.status-RESCHEDULED { background: rgba(234, 88, 12, 0.15); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
-.status-CANCELLED { background: rgba(214, 35, 31, 0.15); color: var(--red-accent); border: 1px solid var(--red-accent); }
-.status-DRAFT { background: rgba(107, 99, 88, 0.15); color: var(--warm-grey); border: 1px solid var(--warm-grey); }
+
+.status-badge {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.status-ACTIVE { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+.status-FULLY_BOOKED { background: #fef7e0; color: #b06000; border: 1px solid #feefc3; }
+.status-COMPLETED { background: #f1f3f4; color: #5f6368; border: 1px solid #dadce0; }
+.status-CANCELLED { background: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+.status-DRAFT { background: #f1f3f4; color: #5f6368; border: 1px solid #dadce0; }
 
 .card-body {
   padding: 22px;
@@ -689,16 +908,26 @@ header.v6-header {
   color: var(--champagne-deep);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  margin-bottom: 6px;
 }
 
 .card-title {
   font-family: var(--font-sans);
   font-size: 18px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   line-height: 1.3;
   color: var(--navy-900);
+}
+
+.card-desc {
+  font-size: 13.5px;
+  color: #555555;
+  line-height: 1.5;
+  margin: 0 0 14px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-location {
@@ -719,6 +948,38 @@ header.v6-header {
   gap: 8px;
 }
 
+.card-footer button {
+  width: 100% !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  margin: 0 !important;
+}
+
+.btn-cal-action {
+  background: #f8f6f0 !important;
+  color: #0b1e3d !important;
+  border: 1px solid #e2dac7 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-cal-action:hover {
+  background: #f1ebd8 !important;
+  border-color: #d8b138 !important;
+  color: #0b1e3d !important;
+}
+
 /* MONTH GRID CALENDAR VIEW */
 .calendar-view {
   background: #ffffff;
@@ -735,11 +996,38 @@ header.v6-header {
   margin-bottom: 24px;
 }
 
+.cal-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  background: #f8f6f0;
+  color: #0b1e3d;
+  border: 1px solid #e2dac7;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: all 0.2s ease;
+}
+
+.cal-nav-btn:hover {
+  background: #f1ebd8;
+  border-color: #d8b138;
+  color: #0b1e3d;
+}
+
 .calendar-month-title {
   font-family: var(--font-serif);
   font-size: 24px;
   font-weight: 400;
   color: var(--navy-900);
+  min-width: 220px;
+  display: inline-block;
 }
 
 .calendar-days-grid {
@@ -785,16 +1073,45 @@ header.v6-header {
   color: var(--warm-grey);
 }
 
+.cal-view-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(201, 166, 107, 0.12);
+  border: 1px solid rgba(201, 166, 107, 0.35);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+
 .calendar-event-tag {
   font-size: 11px;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--navy-900);
-  color: var(--paper);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0a1f44 0%, #173361 100%);
+  color: #ffffff;
+  border-left: 3px solid #d8b138;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  box-sizing: border-box;
+  width: 100%;
   cursor: pointer;
+  transition: all 0.25s ease;
+  margin-top: 5px;
+  box-shadow: 0 2px 5px rgba(10, 31, 68, 0.15);
+}
+
+.calendar-event-tag:hover {
+  background: linear-gradient(135deg, #173361 0%, #20437b 100%);
+  border-left-color: #f3d068;
+  box-shadow: 0 4px 12px rgba(10, 31, 68, 0.3);
+  transform: translateY(-1px);
 }
 
 /* 5. FOOTER SECTION (Exact Replica of Official Site Photo 1) */
@@ -1061,6 +1378,47 @@ footer.v6-footer {
   letter-spacing: 0.02em;
 }
 
+.official-cal-panel {
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+  border: 1px solid #e2ded7 !important;
+  border-radius: 16px !important;
+  max-width: 440px !important;
+  padding: 28px 32px !important;
+  box-shadow: 0 25px 60px rgba(10, 31, 68, 0.25) !important;
+}
+
+.cal-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  color: #111111;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+}
+
+.cal-option-btn:hover {
+  background: #f4fbf6;
+  border-color: #00b000;
+  transform: translateY(-1px);
+  color: #00b000;
+}
+
+.cal-option-btn small {
+  font-weight: 500;
+  opacity: 0.7;
+  font-size: 11px;
+  margin-left: 4px;
+  color: #666666;
+}
+
 /* 6. GO TO TOP FLOATING BUTTON (Exact Replica of Screenshot 5) */
 .go-to-top-btn {
   position: fixed;
@@ -1161,6 +1519,112 @@ footer.v6-footer {
   opacity: 1;
   pointer-events: auto;
   transform: translate(-50%, -50%) scale(1);
+}
+
+/* OFFICIAL TALENTBANK CANDIDATE REGISTRATION FORM (PHOTO 1 REPLICA) */
+.official-reg-panel {
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+  border: 1px solid #e2ded7 !important;
+  border-radius: 16px !important;
+  max-width: 500px !important;
+  max-height: 85vh !important;
+  overflow-y: auto !important;
+  padding: 32px 36px !important;
+  box-shadow: 0 25px 60px rgba(10, 31, 68, 0.25) !important;
+}
+
+.official-form-title {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 800;
+  color: #111111;
+  margin-bottom: 22px;
+  line-height: 1.3;
+}
+
+.official-form-group {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.official-form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 8px;
+}
+
+.official-form-input, .official-form-select {
+  width: 100%;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+  outline: none;
+  font-family: var(--font-sans);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.official-form-input::placeholder {
+  color: #a0a0a0;
+  font-size: 13.5px;
+}
+
+.official-form-input:focus, .official-form-select:focus {
+  border-color: #00b000;
+  box-shadow: 0 0 0 3px rgba(0, 176, 0, 0.15);
+}
+
+.official-form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%3Cbbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  color: #666666;
+  cursor: pointer;
+}
+
+.official-phone-wrap {
+  display: flex;
+  gap: 8px;
+}
+
+.official-phone-prefix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.official-submit-btn {
+  width: 100%;
+  background: #00b000;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 20px;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: background 0.2s ease, transform 0.15s ease;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 176, 0, 0.3);
+}
+
+.official-submit-btn:hover {
+  background: #009600;
+  transform: translateY(-1px);
 }
 
 /* Admin Specific Theme Styles */

@@ -1,9 +1,10 @@
 import json
 import os
 import uuid
+from enum import Enum
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict
-from app.schemas import Event, EventCreate, EventUpdate, EventStatus, EventCategory, Registration, RegistrationCreate
+from app.schemas import Event, EventCreate, EventUpdate, EventStatus, EventCategory, Registration, RegistrationCreate, RegistrationType
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 EVENTS_FILE = os.path.join(DATA_DIR, "events.json")
@@ -173,15 +174,31 @@ class EventStore:
             json.dump(self.registrations_data, f, indent=2)
 
     def get_all_events(self) -> List[Event]:
+        now = datetime.now()
         events = []
+        modified = False
         for item in self.events_data:
-            events.append(Event(**item))
+            evt = Event(**item)
+            if evt.end_time < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
+                evt.status = EventStatus.COMPLETED
+                item["status"] = EventStatus.COMPLETED.value
+                modified = True
+            events.append(evt)
+        if modified:
+            self._save_events()
         return events
 
     def get_event_by_id(self, event_id: str) -> Optional[Event]:
+        now = datetime.now()
         for item in self.events_data:
             if item["id"] == event_id:
-                return Event(**item)
+                evt = Event(**item)
+                if evt.end_time < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
+                    evt.status = EventStatus.COMPLETED
+                    if item.get("status") != EventStatus.COMPLETED.value:
+                        item["status"] = EventStatus.COMPLETED.value
+                        self._save_events()
+                return evt
         return None
 
     def create_event(self, event_create: EventCreate) -> Event:
@@ -229,7 +246,9 @@ class EventStore:
     def add_registration(self, reg_create: RegistrationCreate) -> Registration:
         now = datetime.now()
         reg_dict = reg_create.model_dump()
-        reg_dict["id"] = f"reg-{uuid.uuid4().hex[:6]}"
+        hex_code = uuid.uuid4().hex[:6].upper()
+        reg_dict["id"] = f"reg-{hex_code.lower()}"
+        reg_dict["ticket_id"] = f"TB-2026-{hex_code}"
         reg_dict["registered_at"] = now.isoformat()
         if isinstance(reg_dict["registration_type"], Enum):
             reg_dict["registration_type"] = reg_dict["registration_type"].value
@@ -237,9 +256,9 @@ class EventStore:
         self.registrations_data.append(reg_dict)
         self._save_registrations()
 
-        # Update registration counter on event
+        # Update registration counter on event if not waitlisted
         event = self.get_event_by_id(reg_create.event_id)
-        if event:
+        if event and not reg_create.is_waitlist:
             if reg_create.registration_type == RegistrationType.CANDIDATE:
                 new_count = event.registered_tickets + 1
                 upd = EventUpdate(registered_tickets=new_count)

@@ -194,7 +194,14 @@ function todayCalendarMonth() {
 
 function filterEvents() {
   return allEvents.filter(event => {
-    const matchesStatus = activeStatusFilter === 'all' || event.status === activeStatusFilter;
+    // By default when 'all' is selected, hide COMPLETED events unless the manager clicks the dedicated COMPLETED pill
+    let matchesStatus = false;
+    if (activeStatusFilter === 'all') {
+      matchesStatus = event.status !== 'COMPLETED';
+    } else {
+      matchesStatus = event.status === activeStatusFilter;
+    }
+
     const matchesSearch = !searchQuery || (
       event.title.toLowerCase().includes(searchQuery) ||
       event.description.toLowerCase().includes(searchQuery) ||
@@ -202,6 +209,16 @@ function filterEvents() {
     );
     return matchesStatus && matchesSearch;
   });
+}
+
+function exportFilteredCSV() {
+  const searchInput = document.getElementById('searchInput');
+  const searchVal = searchInput ? searchInput.value.trim() : '';
+  let url = `/api/export/csv?status=${activeStatusFilter}`;
+  if (searchVal) {
+    url += `&search=${encodeURIComponent(searchVal)}`;
+  }
+  window.location.href = url;
 }
 
 function renderCurrentView() {
@@ -241,12 +258,13 @@ function renderEventsGrid(events) {
 
     return `
       <div class="event-card">
-        <div class="card-banner" style="background-image: url('${evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80'}');">
-          <span class="status-badge status-${evt.status}">${evt.status}</span>
-        </div>
+        <div class="card-banner" style="background-image: url('${evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80'}');"></div>
         
         <div class="card-body">
-          <div class="card-track">${evt.track} • ${evt.category}</div>
+          <div class="card-track-header">
+            <span class="card-track">${evt.track} • ${evt.category}</span>
+            <span class="status-badge status-${evt.status}">${evt.status}</span>
+          </div>
           <h3 class="card-title">${evt.title}</h3>
           
           <div class="card-location">

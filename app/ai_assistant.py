@@ -128,7 +128,7 @@ class AIAssistant:
         upd = EventUpdate(
             start_time=new_start,
             end_time=new_end,
-            status=EventStatus.RESCHEDULED
+            status=EventStatus.ACTIVE
         )
         updated = store.update_event(event.id, upd)
 
