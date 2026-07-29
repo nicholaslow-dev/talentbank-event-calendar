@@ -611,18 +611,22 @@ header.v6-header {
   border: none;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: #6b6358;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   text-transform: uppercase;
-  transition: color 0.2s ease;
-  padding: 0;
+  transition: all 0.2s ease;
+  padding: 4px 0;
 }
 .cf-reset-btn:hover {
-  color: #d6231f;
+  color: #0a1f44;
+}
+.cf-reset-btn.active {
+  color: #0a1f44;
+  font-weight: 900;
 }
 
 /* TIMELINE AGENDA VIEW (Exact Replica of Official Talentbank Site) */
@@ -978,6 +982,73 @@ header.v6-header {
   background: #f1ebd8 !important;
   border-color: #d8b138 !important;
   color: #0b1e3d !important;
+}
+
+.btn-share-action {
+  background: #ffffff !important;
+  color: #0b1e3d !important;
+  border: 1px solid #dcd6c8 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-share-action:hover {
+  background: #f8f6f0 !important;
+  border-color: #0b1e3d !important;
+  color: #0b1e3d !important;
+}
+
+.card-star-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(200, 200, 200, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: #b8860b;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: all 0.2s ease;
+}
+
+.card-star-badge:hover {
+  transform: scale(1.1);
+  background: #ffffff;
+}
+
+.card-star-badge.starred {
+  background: #ffffff;
+  color: #d8b138;
+}
+
+.holiday-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(214, 35, 31, 0.08);
+  border: 1px solid rgba(214, 35, 31, 0.25);
+  border-radius: 12px;
+  padding: 2px 7px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  line-height: 1.2;
+}
+
+.holiday-pill:hover {
+  background: rgba(214, 35, 31, 0.18);
+  border-color: #d6231f;
+  transform: scale(1.05);
 }
 
 /* MONTH GRID CALENDAR VIEW */

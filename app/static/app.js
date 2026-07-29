@@ -4,6 +4,8 @@ let activeTrack = 'all';
 let searchQuery = '';
 let currentView = 'grid'; // Default to Grid View
 let calendarCurrentDate = new Date();
+let starredEventIds = JSON.parse(localStorage.getItem('tb_starred_events') || '[]');
+let showSavedOnly = false;
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
@@ -14,7 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function initApp() {
   populateComboboxes();
+  updateSavedCountUI();
   await refreshData();
+  checkUrlDeepLink();
 }
 
 async function refreshData() {
@@ -272,6 +276,11 @@ function filterEvents() {
       return false;
     }
 
+    // Filter by SAVED / STARRED
+    if (showSavedOnly && !starredEventIds.includes(event.id)) {
+      return false;
+    }
+
     // Filter by WHEN (Year)
     if (whenVal && whenVal !== 'All years' && whenVal !== 'all') {
       const sYear = (event.year || new Date(event.start_time).getFullYear().toString());
@@ -367,8 +376,13 @@ function renderEventsGrid(events) {
     const fmtISO = (d) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
     const gCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(evt.title)}&dates=${fmtISO(sDate)}/${fmtISO(eDate)}&details=${encodeURIComponent(evt.description)}&location=${encodeURIComponent(evt.location + ', ' + evt.hall)}`;
 
+    const isStarred = isEventStarred(evt.id);
+
     return `
-      <div class="event-card">
+      <div class="event-card" style="position: relative;">
+        <button class="card-star-badge ${isStarred ? 'starred' : ''}" onclick="toggleStarEvent('${evt.id}', event)" title="${isStarred ? 'Remove from favourites' : 'Save to favourites'}">
+          <i class="${isStarred ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+        </button>
         <div class="card-banner" style="background-image: url('${evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80'}');"></div>
         
         <div class="card-body">
@@ -402,9 +416,14 @@ function renderEventsGrid(events) {
                 JOIN AS EMPLOYER →
               </button>
             `}
-            <button class="btn-cal-action" onclick="openCalendarModal('${evt.id}')" title="Add to Google, Apple, Outlook, or Yahoo Calendar">
-              <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
-            </button>
+            <div style="display: flex; gap: 8px; margin-top: 6px;">
+              <button class="btn-cal-action" onclick="openCalendarModal('${evt.id}')" title="Add to Google, Apple, Outlook, or Yahoo Calendar" style="flex: 1;">
+                <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
+              </button>
+              <button class="btn-share-action" onclick="openShareModal('${evt.id}')" title="Share event" style="width: 44px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md) !important;">
+                <i class="fa-solid fa-share-nodes" style="color: #b8860b;"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -448,6 +467,8 @@ function renderCalendarView(events) {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const isToday = isCurrentMonth && today.getDate() === day;
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const holiday = MALAYSIA_HOLIDAYS[dateStr];
     
     const dayEvts = events.filter(e => {
       const ed = new Date(e.start_time);
@@ -456,8 +477,16 @@ function renderCalendarView(events) {
 
     const hasEvts = dayEvts.length > 0;
     html += `
-      <div class="calendar-day-cell ${isToday ? 'today' : ''} ${hasEvts ? 'has-events' : ''}">
-        <span class="calendar-day-num">${day} ${isToday ? '• TODAY' : ''}</span>
+      <div class="calendar-day-cell ${isToday ? 'today' : ''} ${hasEvts ? 'has-events' : ''} ${holiday ? 'has-holiday' : ''}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span class="calendar-day-num">${day} ${isToday ? '• TODAY' : ''}</span>
+          ${holiday ? `
+            <span class="holiday-pill" onclick="openHolidayModal('${dateStr}')" title="${holiday.name} (${holiday.category}) - Click for details">
+              <i class="fa-solid fa-circle-info" style="color: #c0392b; font-size: 10px;"></i>
+              <span style="font-size: 10px; font-weight: 700; color: #b03a2e;">${holiday.icon} ${holiday.shortName || holiday.name}</span>
+            </span>
+          ` : ''}
+        </div>
         ${dayEvts.map(e => `
           <div class="calendar-event-tag tag-${e.status}" onclick="openEventDetailModal('${e.id}')" title="Click to view event details for ${e.title}">
             ${e.title}
@@ -546,6 +575,7 @@ function renderTimelineView(events) {
             }
 
             const isFullyBooked = evt.status === 'FULLY_BOOKED' || (evt.registered_tickets >= evt.capacity_tickets);
+            const isStarred = isEventStarred(evt.id);
 
             return `
               <div class="timeline-event-row">
@@ -577,9 +607,17 @@ function renderTimelineView(events) {
                       JOIN AS EMPLOYER →
                     </button>
                   `}
-                  <button onclick="openCalendarModal('${evt.id}')" style="background: rgba(201, 166, 107, 0.12); color: var(--navy-900); border: 1px solid rgba(201, 166, 107, 0.4); cursor: pointer;" title="Add to Google, Apple, Outlook, or Yahoo Calendar">
-                    <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
-                  </button>
+                  <div style="display: flex; gap: 6px; margin-top: 4px;">
+                    <button class="btn-cal-action" onclick="openCalendarModal('${evt.id}')" title="Add to Calendar" style="flex: 1;">
+                      <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
+                    </button>
+                    <button class="btn-share-action" onclick="openShareModal('${evt.id}')" title="Share event" style="width: 40px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md) !important;">
+                      <i class="fa-solid fa-share-nodes" style="color: #b8860b;"></i>
+                    </button>
+                    <button class="btn-share-action" onclick="toggleStarEvent('${evt.id}', event)" title="${isStarred ? 'Remove from favourites' : 'Save to favourites'}" style="width: 40px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md) !important;">
+                      <i class="${isStarred ? 'fa-solid' : 'fa-regular'} fa-star" style="color: #b8860b;"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -799,11 +837,15 @@ function openEventDetailModal(eventId) {
   const startDate = new Date(evt.start_time);
   const dateStr = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const timeStr = startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const isStarred = isEventStarred(evt.id);
 
   const bannerImg = evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80';
 
   contentEl.innerHTML = `
     <div style="width: 100%; height: 200px; overflow: hidden; position: relative;">
+      <button class="card-star-badge ${isStarred ? 'starred' : ''}" onclick="toggleStarEvent('${evt.id}', event)" title="${isStarred ? 'Remove from favourites' : 'Save to favourites'}" style="top: 12px; left: 12px;">
+        <i class="${isStarred ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+      </button>
       <img src="${bannerImg}" alt="${evt.title}" style="width: 100%; height: 100%; object-fit: cover;">
     </div>
     <div style="padding: 24px; text-align: left;">
@@ -838,9 +880,14 @@ function openEventDetailModal(eventId) {
             JOIN AS EMPLOYER →
           </button>
         `}
-        <button class="btn-cal-action" onclick="closeEventDetailModal(); openCalendarModal('${evt.id}');" title="Add to Google, Apple, Outlook, or Yahoo Calendar">
-          <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
-        </button>
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+          <button class="btn-cal-action" onclick="closeEventDetailModal(); openCalendarModal('${evt.id}');" title="Add to Google, Apple, Outlook, or Yahoo Calendar" style="flex: 1;">
+            <i class="fa-regular fa-calendar-plus" style="color: #b8860b; margin-right: 4px;"></i> Add to Calendar
+          </button>
+          <button class="btn-share-action" onclick="openShareModal('${evt.id}')" title="Share event" style="width: 44px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md) !important;">
+            <i class="fa-solid fa-share-nodes" style="color: #b8860b;"></i>
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -887,3 +934,175 @@ document.addEventListener('click', (e) => {
     if (dropdown) dropdown.style.display = 'none';
   }
 });
+
+// Star & Favourite Handlers
+function updateSavedCountUI() {
+  const countEl = document.getElementById('savedCount');
+  if (countEl) countEl.innerText = starredEventIds.length;
+}
+
+function isEventStarred(eventId) {
+  return starredEventIds.includes(eventId);
+}
+
+function toggleStarEvent(eventId, eventObj) {
+  if (eventObj && eventObj.stopPropagation) eventObj.stopPropagation();
+  
+  const idx = starredEventIds.indexOf(eventId);
+  if (idx > -1) {
+    starredEventIds.splice(idx, 1);
+    showToast('Event removed from favourites', 'info');
+  } else {
+    starredEventIds.push(eventId);
+    showToast('⭐ Event saved to your favourites!', 'success');
+  }
+
+  localStorage.setItem('tb_starred_events', JSON.stringify(starredEventIds));
+  updateSavedCountUI();
+  renderCurrentView();
+
+  const detailModal = document.getElementById('detailPanel');
+  if (detailModal && detailModal.classList.contains('active')) {
+    openEventDetailModal(eventId);
+  }
+}
+
+function toggleSavedFilter() {
+  showSavedOnly = !showSavedOnly;
+  const btn = document.getElementById('btnSavedFilter');
+  const icon = document.getElementById('starFilterIcon');
+
+  if (showSavedOnly) {
+    if (btn) btn.classList.add('active');
+    if (icon) {
+      icon.className = 'fa-solid fa-star';
+      icon.style.color = '#d8b138';
+    }
+  } else {
+    if (btn) btn.classList.remove('active');
+    if (icon) {
+      icon.className = 'fa-regular fa-star';
+      icon.style.color = '#b8860b';
+    }
+  }
+
+  renderCurrentView();
+}
+
+// Share Modal Handlers & Deep Linking
+function openShareModal(eventId) {
+  const evt = allEvents.find(e => e.id === eventId);
+  if (!evt) return;
+
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = `${baseUrl}?event=${evt.id}`;
+
+  const titleEl = document.getElementById('shareEventTitle');
+  const inputEl = document.getElementById('shareLinkInput');
+  if (titleEl) titleEl.innerText = evt.title;
+  if (inputEl) inputEl.value = shareUrl;
+
+  const encodedTitle = encodeURIComponent(`Check out "${evt.title}" on Talentbank Event Calendar!`);
+  const encodedUrl = encodeURIComponent(shareUrl);
+
+  const btnWA = document.getElementById('btnShareWA');
+  const btnLI = document.getElementById('btnShareLinkedIn');
+  const btnFB = document.getElementById('btnShareFB');
+  const btnMail = document.getElementById('btnShareMail');
+
+  if (btnWA) btnWA.href = `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`;
+  if (btnLI) btnLI.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+  if (btnFB) btnFB.href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+  if (btnMail) btnMail.href = `mailto:?subject=${encodedTitle}&body=${encodedTitle}%0A%0A${encodedUrl}`;
+
+  document.getElementById('shareBackdrop')?.classList.add('active');
+  document.getElementById('sharePanel')?.classList.add('active');
+}
+
+function closeShareModal() {
+  document.getElementById('shareBackdrop')?.classList.remove('active');
+  document.getElementById('sharePanel')?.classList.remove('active');
+}
+
+function copyShareInputLink() {
+  const input = document.getElementById('shareLinkInput');
+  if (input) {
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    showToast('🔗 Direct event link copied to clipboard!', 'success');
+  }
+}
+
+function checkUrlDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const eventId = params.get('event');
+  if (eventId && allEvents.some(e => e.id === eventId)) {
+    setTimeout(() => {
+      openEventDetailModal(eventId);
+    }, 300);
+  }
+}
+
+// Official Malaysia Public Holidays Dictionary (2026 & 2027)
+const MALAYSIA_HOLIDAYS = {
+  // 2026
+  "2026-01-01": { name: "New Year's Day", shortName: "New Year", category: "National Public Holiday", icon: "🎉" },
+  "2026-01-14": { name: "YDB N. Sembilan's Birthday", shortName: "State Holiday", category: "State Holiday", icon: "👑" },
+  "2026-01-25": { name: "Thaipusam", shortName: "Thaipusam", category: "Public Holiday (Selangor, KL, Penang, Perak)", icon: "🛕" },
+  "2026-02-01": { name: "Federal Territory Day", shortName: "FT Day", category: "Public Holiday (KL, Putrajaya, Labuan)", icon: "🏛️" },
+  "2026-02-17": { name: "Chinese New Year (Day 1)", shortName: "CNY Day 1", category: "National Public Holiday", icon: "🧧" },
+  "2026-02-18": { name: "Chinese New Year (Day 2)", shortName: "CNY Day 2", category: "National Public Holiday", icon: "🧧" },
+  "2026-03-20": { name: "Hari Raya Aidilfitri (Day 1)", shortName: "Raya Day 1", category: "National Public Holiday", icon: "🌙" },
+  "2026-03-21": { name: "Hari Raya Aidilfitri (Day 2)", shortName: "Raya Day 2", category: "National Public Holiday", icon: "🌙" },
+  "2026-05-01": { name: "Labour Day", shortName: "Labour Day", category: "National Public Holiday", icon: "🛠️" },
+  "2026-05-27": { name: "Hari Raya Haji (Aidiladha)", shortName: "Raya Haji", category: "National Public Holiday", icon: "🕋" },
+  "2026-05-31": { name: "Wesak Day", shortName: "Wesak Day", category: "National Public Holiday", icon: "🪷" },
+  "2026-06-01": { name: "Agong's Birthday", shortName: "Agong's Bday", category: "National Public Holiday", icon: "👑" },
+  "2026-06-16": { name: "Awal Muharram", shortName: "Awal Muharram", category: "National Public Holiday", icon: "🕌" },
+  "2026-08-25": { name: "Maulidur Rasul", shortName: "Maulidur Rasul", category: "National Public Holiday", icon: "🕌" },
+  "2026-08-31": { name: "Malaysia National Day (Hari Merdeka)", shortName: "Merdeka Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2026-09-16": { name: "Malaysia Day (Hari Malaysia)", shortName: "Malaysia Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2026-11-08": { name: "Deepavali", shortName: "Deepavali", category: "National Public Holiday", icon: "🪔" },
+  "2026-12-25": { name: "Christmas Day", shortName: "Christmas", category: "National Public Holiday", icon: "🎄" },
+
+  // 2027
+  "2027-01-01": { name: "New Year's Day", shortName: "New Year", category: "National Public Holiday", icon: "🎉" },
+  "2027-02-06": { name: "Chinese New Year (Day 1)", shortName: "CNY Day 1", category: "National Public Holiday", icon: "🧧" },
+  "2027-02-07": { name: "Chinese New Year (Day 2)", shortName: "CNY Day 2", category: "National Public Holiday", icon: "🧧" },
+  "2027-03-09": { name: "Hari Raya Aidilfitri (Day 1)", shortName: "Raya Day 1", category: "National Public Holiday", icon: "🌙" },
+  "2027-03-10": { name: "Hari Raya Aidilfitri (Day 2)", shortName: "Raya Day 2", category: "National Public Holiday", icon: "🌙" },
+  "2027-05-01": { name: "Labour Day", shortName: "Labour Day", category: "National Public Holiday", icon: "🛠️" },
+  "2027-05-16": { name: "Hari Raya Haji", shortName: "Raya Haji", category: "National Public Holiday", icon: "🕋" },
+  "2027-05-20": { name: "Wesak Day", shortName: "Wesak Day", category: "National Public Holiday", icon: "🪷" },
+  "2027-06-07": { name: "Agong's Birthday", shortName: "Agong's Bday", category: "National Public Holiday", icon: "👑" },
+  "2027-08-31": { name: "Malaysia National Day (Hari Merdeka)", shortName: "Merdeka Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2027-09-16": { name: "Malaysia Day (Hari Malaysia)", shortName: "Malaysia Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2027-10-28": { name: "Deepavali", shortName: "Deepavali", category: "National Public Holiday", icon: "🪔" },
+  "2027-12-25": { name: "Christmas Day", shortName: "Christmas", category: "National Public Holiday", icon: "🎄" }
+};
+
+function openHolidayModal(dateStr) {
+  const holiday = MALAYSIA_HOLIDAYS[dateStr];
+  if (!holiday) return;
+
+  const dateObj = new Date(dateStr + 'T00:00:00');
+  const fmtDate = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  const iconEl = document.getElementById('holidayModalIcon');
+  const nameEl = document.getElementById('holidayModalName');
+  const dateEl = document.getElementById('holidayModalDate');
+  const catEl = document.getElementById('holidayModalCategory');
+
+  if (iconEl) iconEl.innerText = holiday.icon || '🇲🇾';
+  if (nameEl) nameEl.innerText = holiday.name;
+  if (dateEl) dateEl.innerText = fmtDate;
+  if (catEl) catEl.innerText = holiday.category || 'National Public Holiday';
+
+  document.getElementById('holidayBackdrop')?.classList.add('active');
+  document.getElementById('holidayPanel')?.classList.add('active');
+}
+
+function closeHolidayModal() {
+  document.getElementById('holidayBackdrop')?.classList.remove('active');
+  document.getElementById('holidayPanel')?.classList.remove('active');
+}
