@@ -64,28 +64,7 @@
     <div class="container">
       <div class="section-eyebrow">THE CALENDAR</div>
       <h2 class="section-title">The full <em>calendar.</em></h2>
-      <p class="section-subtitle">The next three months are open; later months collapse below. Filter by type, field and state to find the right event.</p>
-
-      <!-- Real-time Stats Banner -->
-      <section class="stats-banner" id="statsBanner">
-        <div class="stat-item">
-          <span class="stat-label">Total Career Fairs</span>
-          <span class="stat-value primary" id="statTotal">--</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Active Fairs</span>
-          <span class="stat-value success" id="statActive">--</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Registered Candidates</span>
-          <span class="stat-value" id="statCandidates">--</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Employer Booths</span>
-          <span class="stat-value" id="statBooths">--</span>
-        </div>
-      </section>
-
+      <p class="section-subtitle">Browse upcoming career fairs across Malaysia. Switch between Grid, Agenda, and Month Calendar views, or filter by industry track and search to find the right event.</p>
       <!-- Controls & View Switcher -->
       <section class="toolbar">
         <div class="filter-pills" id="trackFilters">
@@ -104,10 +83,10 @@
           </div>
 
           <div class="view-toggle">
-            <button class="view-btn" id="viewBtnGrid" onclick="switchView('grid')">
+            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')">
               <i class="fa-solid fa-grip"></i> Grid
             </button>
-            <button class="view-btn active" id="viewBtnTimeline" onclick="switchView('timeline')">
+            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')">
               <i class="fa-solid fa-list-ul"></i> Agenda
             </button>
             <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
@@ -117,8 +96,8 @@
         </div>
       </section>
 
-      <!-- Event Cards Grid -->
-      <section class="events-grid" id="eventsGrid" style="display: none;"></section>
+      <!-- Event Cards Grid (Default Active View) -->
+      <section class="events-grid" id="eventsGrid"></section>
 
       <!-- Full Month Calendar View Container -->
       <section class="calendar-view" id="calendarView" style="display: none;">
@@ -138,8 +117,8 @@
         <div class="calendar-days-grid" id="calendarGrid"></div>
       </section>
 
-      <!-- Timeline Agenda View Container (Default Active) -->
-      <section class="timeline-view" id="timelineView"></section>
+      <!-- Timeline Agenda View Container -->
+      <section class="timeline-view" id="timelineView" style="display: none;"></section>
     </div>
   </section>
 
@@ -247,6 +226,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

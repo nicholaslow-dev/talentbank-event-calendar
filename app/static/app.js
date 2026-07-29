@@ -2,7 +2,7 @@
 let allEvents = [];
 let activeTrack = 'all';
 let searchQuery = '';
-let currentView = 'timeline'; // Default to Timeline Agenda matching official site
+let currentView = 'grid'; // Default to Grid View
 let calendarCurrentDate = new Date();
 
 // Initialize on DOM Ready
@@ -17,7 +17,7 @@ async function initApp() {
 }
 
 async function refreshData() {
-  await Promise.all([loadEvents(), loadStats()]);
+  await loadEvents();
 }
 
 // Go To Top Scroll Handler

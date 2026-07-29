@@ -126,10 +126,10 @@
         </div>
 
         <div class="view-toggle">
-          <button class="view-btn" id="viewBtnGrid" onclick="switchView('grid')">
+          <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')">
             <i class="fa-solid fa-grip"></i> Grid
           </button>
-          <button class="view-btn active" id="viewBtnTimeline" onclick="switchView('timeline')">
+          <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')">
             <i class="fa-solid fa-list-ul"></i> Agenda
           </button>
           <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
@@ -139,8 +139,8 @@
       </div>
     </section>
 
-    <!-- Admin Event Grid -->
-    <section class="events-grid" id="eventsGrid" style="display: none;"></section>
+    <!-- Admin Event Grid (Default Active View) -->
+    <section class="events-grid" id="eventsGrid"></section>
 
     <!-- Full Month Calendar View Container -->
     <section class="calendar-view" id="calendarView" style="display: none;">
@@ -160,8 +160,8 @@
       <div class="calendar-days-grid" id="calendarGrid"></div>
     </section>
 
-    <!-- Timeline Agenda View Container (Default Active) -->
-    <section class="timeline-view" id="timelineView"></section>
+    <!-- Timeline Agenda View Container -->
+    <section class="timeline-view" id="timelineView" style="display: none;"></section>
   </main>
 
   <!-- Slide-Out Admin No-Code Drawer -->
@@ -286,6 +286,6 @@
     <i class="fa-solid fa-arrow-up"></i>
   </button>
 
-  <script src="/static/admin.js"></script>
+  <script src="/static/admin.js?v=2"></script>
 </body>
 </html>

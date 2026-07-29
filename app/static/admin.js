@@ -2,7 +2,7 @@
 let allEvents = [];
 let activeStatusFilter = 'all';
 let searchQuery = '';
-let currentView = 'timeline'; // Default to Timeline Agenda
+let currentView = 'grid'; // Default to Grid View
 let editingEventId = null;
 let calendarCurrentDate = new Date();
 
