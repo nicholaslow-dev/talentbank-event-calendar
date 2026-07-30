@@ -154,15 +154,3 @@ class ClashCheckResult(BaseModel):
     conflicting_events: List[Event] = []
     message: str
     suggested_alternative_time: Optional[datetime] = None
-
-
-class AICommandRequest(BaseModel):
-    command: str = Field(..., json_schema_extra={"example": "Move Penang Fair to Oct 15 at 10 AM in Hall A"})
-
-
-class AICommandResponse(BaseModel):
-    success: bool
-    action: str
-    message: str
-    affected_event: Optional[Event] = None
-    clash_warning: Optional[ClashCheckResult] = None

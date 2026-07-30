@@ -17,7 +17,7 @@
     "banner_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-10T09:00:00",
-    "updated_at": "2026-07-30T18:05:30.706632",
+    "updated_at": "2026-07-30T18:25:35.911689",
     "year": "2026",
     "state": "Selangor",
     "fields": [
@@ -46,7 +46,7 @@
     "banner_url": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-12T09:00:00",
-    "updated_at": "2026-07-30T18:05:30.701849",
+    "updated_at": "2026-07-30T18:12:42.982297",
     "year": "2026",
     "state": "Kuala Lumpur",
     "fields": [
@@ -883,12 +883,12 @@
     "capacity_booths": 30,
     "capacity_tickets": 600,
     "booked_booths": 30,
-    "registered_tickets": 588,
+    "registered_tickets": 591,
     "status": "COMPLETED",
     "banner_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-02T09:00:00",
-    "updated_at": "2026-07-30T18:05:30.692335",
+    "updated_at": "2026-07-30T18:25:35.900880",
     "year": "2026",
     "state": "Selangor",
     "fields": [

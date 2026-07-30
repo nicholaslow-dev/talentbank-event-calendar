@@ -12,13 +12,11 @@ from app.schemas import (
     Event, EventCreate, EventUpdate, EventStatus,
     Registration, RegistrationCreate, RegistrationType,
     ClashCheckRequest, ClashCheckResult,
-    CandidateClashCheckRequest, CandidateClashCheckResult,
-    AICommandRequest, AICommandResponse
+    CandidateClashCheckRequest, CandidateClashCheckResult
 )
 from app.store import store
 from app.scheduler import scheduler_engine, _make_naive
 from app import notifications
-from app.ai_assistant import ai_assistant
 
 app = FastAPI(
     title="Talentbank Career Fair Event Calendar API",
@@ -312,12 +310,6 @@ def check_candidate_clash(req: CandidateClashCheckRequest):
         )
 
     return CandidateClashCheckResult(has_clash=False)
-
-
-@app.post("/api/ai/command", response_model=AICommandResponse)
-def execute_ai_command(req: AICommandRequest):
-    result = ai_assistant.process_command(req.command)
-    return result
 
 
 @app.get("/api/stats")

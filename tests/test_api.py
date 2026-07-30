@@ -26,13 +26,6 @@ def test_get_stats():
     assert "detected_schedule_clashes" in stats
 
 
-def test_ai_command_endpoint():
-    response = client.post("/api/ai/command", json={"command": "Check clashes for Sunway Pyramid"})
-    assert response.status_code == 200
-    res = response.json()
-    assert "action" in res
-
-
 def test_export_events_csv():
     response = client.get("/api/export/csv")
     assert response.status_code == 200
@@ -55,24 +48,24 @@ def test_event_registration():
     event_id = events_res.json()[0]["id"]
     payload = {
         "event_id": event_id,
-        "full_name": "Low Horng Jiun",
-        "email": "low.h.jiun@gmail.com",
+        "full_name": "Sample Candidate",
+        "email": "candidate.demo@talentbank.io",
         "registration_type": "CANDIDATE",
-        "phone_number": "+60 123397541",
+        "phone_number": "+60 12-3456789",
         "age": "29",
         "profile_type": "Already Graduated (Looking for Job)",
         "field_of_study": "Computing: Computer Science",
         "experience_level": "Fresh Graduate",
         "arrival_time": "Approximately 9:00 AM",
-        "linkedin_url": "https://linkedin.com/in/lowhorngjiun",
+        "linkedin_url": "https://linkedin.com/in/samplecandidate",
         "source": "Website",
         "organization_or_university": "Already Graduated (Looking for Job) (Computing: Computer Science)"
     }
     response = client.post(f"/api/events/{event_id}/register", json=payload)
     assert response.status_code == 200
     res = response.json()
-    assert res["full_name"] == "Low Horng Jiun"
-    assert res["phone_number"] == "+60 123397541"
+    assert res["full_name"] == "Sample Candidate"
+    assert res["phone_number"] == "+60 12-3456789"
     assert res["age"] == "29"
     assert res["field_of_study"] == "Computing: Computer Science"
     assert "id" in res

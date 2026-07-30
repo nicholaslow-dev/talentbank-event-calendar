@@ -440,5 +440,104 @@
     "target_event": "Test Expo 2026",
     "sent_at": "2026-07-30T18:05:30.708321",
     "status": "DELIVERED"
+  },
+  {
+    "id": "notif-prom-20260730181242-1109",
+    "type": "WAITLIST_AUTO_PROMOTION",
+    "recipient_name": "Waitlist Test Candidate",
+    "recipient_email": "pytestwaitlist@example.com",
+    "subject": "\ud83c\udf89 Great News! Your Spot for Talentbank Graduate Choice Fair 2026 is CONFIRMED!",
+    "body": "Dear Waitlist Test Candidate,\n\nGreat news! Additional capacity has opened up for Talentbank Graduate Choice Fair 2026.\n\nYour entry pass has been automatically PROMOTED from the waitlist to CONFIRMED!\n\n\ud83d\udccc CONFIRMED PASS DETAILS:\n\u2022 Event: Talentbank Graduate Choice Fair 2026\n\u2022 Official Ticket ID: #TB-2026-555E66\n\u2022 Date & Time: Nov 15, 2026 @ 10:00 AM\n\u2022 Location: Sunway Pyramid Convention Centre (Hall 1 & 2)\n\nWe look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Talentbank Graduate Choice Fair 2026",
+    "sent_at": "2026-07-30T18:12:42.985571",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-cancel-20260730181242-ad14",
+    "type": "EVENT_CANCELLATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udea8 Event Cancellation Notice: Test Expo 2026",
+    "body": "Dear Test Attendee,\n\nWe regret to inform you that Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been CANCELLED.\n\n\ud83d\udccc CANCELLED EVENT DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Original Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nWe sincerely apologize for any inconvenience caused to your career planning and schedule. Please stay tuned to our portal for alternative upcoming career fairs.\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:12:42.987539",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-react-20260730181242-c585",
+    "type": "EVENT_REACTIVATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udfe2 Great News! Test Expo 2026 is BACK ON!",
+    "body": "Dear Test Attendee,\n\nGreat news! Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been REACTIVATED and is back on schedule!\n\n\ud83d\udccc EVENT REACTIVATION DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nYour entry pass is active once again. We look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:12:42.988168",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-prom-20260730181952-bf55",
+    "type": "WAITLIST_AUTO_PROMOTION",
+    "recipient_name": "Waitlist Test Candidate",
+    "recipient_email": "pytestwaitlist@example.com",
+    "subject": "\ud83c\udf89 Great News! Your Spot for Talentbank Graduate Choice Fair 2026 is CONFIRMED!",
+    "body": "Dear Waitlist Test Candidate,\n\nGreat news! Additional capacity has opened up for Talentbank Graduate Choice Fair 2026.\n\nYour entry pass has been automatically PROMOTED from the waitlist to CONFIRMED!\n\n\ud83d\udccc CONFIRMED PASS DETAILS:\n\u2022 Event: Talentbank Graduate Choice Fair 2026\n\u2022 Official Ticket ID: #TB-2026-785ADE\n\u2022 Date & Time: Nov 15, 2026 @ 10:00 AM\n\u2022 Location: Sunway Pyramid Convention Centre (Hall 1 & 2)\n\nWe look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Talentbank Graduate Choice Fair 2026",
+    "sent_at": "2026-07-30T18:19:52.398379",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-cancel-20260730181952-4e7a",
+    "type": "EVENT_CANCELLATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udea8 Event Cancellation Notice: Test Expo 2026",
+    "body": "Dear Test Attendee,\n\nWe regret to inform you that Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been CANCELLED.\n\n\ud83d\udccc CANCELLED EVENT DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Original Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nWe sincerely apologize for any inconvenience caused to your career planning and schedule. Please stay tuned to our portal for alternative upcoming career fairs.\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:19:52.400357",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-react-20260730181952-6877",
+    "type": "EVENT_REACTIVATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udfe2 Great News! Test Expo 2026 is BACK ON!",
+    "body": "Dear Test Attendee,\n\nGreat news! Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been REACTIVATED and is back on schedule!\n\n\ud83d\udccc EVENT REACTIVATION DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nYour entry pass is active once again. We look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:19:52.400921",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-prom-20260730182535-68fd",
+    "type": "WAITLIST_AUTO_PROMOTION",
+    "recipient_name": "Waitlist Test Candidate",
+    "recipient_email": "pytestwaitlist@example.com",
+    "subject": "\ud83c\udf89 Great News! Your Spot for Talentbank Graduate Choice Fair 2026 is CONFIRMED!",
+    "body": "Dear Waitlist Test Candidate,\n\nGreat news! Additional capacity has opened up for Talentbank Graduate Choice Fair 2026.\n\nYour entry pass has been automatically PROMOTED from the waitlist to CONFIRMED!\n\n\ud83d\udccc CONFIRMED PASS DETAILS:\n\u2022 Event: Talentbank Graduate Choice Fair 2026\n\u2022 Official Ticket ID: #TB-2026-996410\n\u2022 Date & Time: Nov 15, 2026 @ 10:00 AM\n\u2022 Location: Sunway Pyramid Convention Centre (Hall 1 & 2)\n\nWe look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Talentbank Graduate Choice Fair 2026",
+    "sent_at": "2026-07-30T18:25:35.910718",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-cancel-20260730182535-2512",
+    "type": "EVENT_CANCELLATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udea8 Event Cancellation Notice: Test Expo 2026",
+    "body": "Dear Test Attendee,\n\nWe regret to inform you that Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been CANCELLED.\n\n\ud83d\udccc CANCELLED EVENT DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Original Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nWe sincerely apologize for any inconvenience caused to your career planning and schedule. Please stay tuned to our portal for alternative upcoming career fairs.\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:25:35.912720",
+    "status": "DELIVERED"
+  },
+  {
+    "id": "notif-react-20260730182535-7aaa",
+    "type": "EVENT_REACTIVATION",
+    "recipient_name": "Test Attendee",
+    "recipient_email": "testattendee@example.com",
+    "subject": "\ud83d\udfe2 Great News! Test Expo 2026 is BACK ON!",
+    "body": "Dear Test Attendee,\n\nGreat news! Test Expo 2026 scheduled for Aug 15, 2026 @ 10:00 AM at Sunway Pyramid (Hall A) has been REACTIVATED and is back on schedule!\n\n\ud83d\udccc EVENT REACTIVATION DETAILS:\n\u2022 Event: Test Expo 2026\n\u2022 Date & Time: Aug 15, 2026 @ 10:00 AM\n\u2022 Venue: Sunway Pyramid (Hall A)\n\nYour entry pass is active once again. We look forward to seeing you at the fair!\n\nBest regards,\nTalentbank Events Team\nsupport@talentbankgroup.com\n",
+    "target_event": "Test Expo 2026",
+    "sent_at": "2026-07-30T18:25:35.913270",
+    "status": "DELIVERED"
   }
 ]

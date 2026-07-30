@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 import pytest
 from app.schemas import Event, EventStatus, EventCategory, RegistrationType, EventCreate
 from app.scheduler import scheduler_engine
-from app.ai_assistant import ai_assistant
 from app.store import store
 
 
@@ -87,19 +86,6 @@ def test_capacity_validation_employer_limits():
     
     assert allowed is False
     assert "fully booked" in msg.lower()
-
-
-def test_ai_assistant_reschedule_parsing():
-    resp = ai_assistant.process_command("Move Talentbank Graduate Choice Fair to 2026-11-15 10:00")
-    assert resp.success is True
-    assert resp.action == "RESCHEDULE_EVENT"
-    assert resp.affected_event is not None
-
-
-def test_ai_assistant_cancel_parsing():
-    resp = ai_assistant.process_command("Cancel Johor Sustainable Tech Summit")
-    assert resp.success is True
-    assert resp.action == "CANCEL_EVENT"
 
 
 def test_candidate_double_booking_clash_detection():
