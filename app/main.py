@@ -15,7 +15,7 @@ from app.schemas import (
     AICommandRequest, AICommandResponse
 )
 from app.store import store
-from app.scheduler import scheduler_engine
+from app.scheduler import scheduler_engine, _make_naive
 from app.ai_assistant import ai_assistant
 
 app = FastAPI(
@@ -147,7 +147,7 @@ def update_event(event_id: str, event_update: EventUpdate):
     if clash_result.has_clash and (event_update.status == EventStatus.ACTIVE or existing.status == EventStatus.ACTIVE):
         # Auto-flag status if conflict
         if event_update.status is None:
-            event_update.status = EventStatus.RESCHEDULED
+            event_update.status = EventStatus.DRAFT
 
     updated = store.update_event(event_id, event_update)
     return updated
@@ -200,35 +200,170 @@ def execute_ai_command(req: AICommandRequest):
 
 
 @app.get("/api/stats")
-def get_dashboard_stats():
+def get_dashboard_stats(period: Optional[str] = Query("year")):
     all_events = store.get_all_events()
-    total_events = len(all_events)
-    active_events = sum(1 for e in all_events if e.status == EventStatus.ACTIVE)
-    fully_booked = sum(1 for e in all_events if e.status == EventStatus.FULLY_BOOKED)
-    completed_events = sum(1 for e in all_events if e.status == EventStatus.COMPLETED)
-    total_candidate_tickets = sum(e.registered_tickets for e in all_events)
-    total_employer_booths = sum(e.booked_booths for e in all_events)
+    now = datetime.now()
 
-    # Detect total active venue clashes across all events
+    # Filter events based on time period
+    if period == "year":
+        filtered = [e for e in all_events if e.start_time.year == now.year or e.start_time.year == 2026]
+    elif period == "month":
+        filtered = [e for e in all_events if e.start_time.year == now.year and e.start_time.month == now.month]
+    elif period == "next_month":
+        if now.month == 12:
+            nm_year, nm_month = now.year + 1, 1
+        else:
+            nm_year, nm_month = now.year, now.month + 1
+        filtered = [e for e in all_events if e.start_time.year == nm_year and e.start_time.month == nm_month]
+    else:
+        filtered = all_events
+
+    total_events = len(filtered)
+    active_events = sum(1 for e in filtered if e.status == EventStatus.ACTIVE)
+    fully_booked = sum(1 for e in filtered if e.status == EventStatus.FULLY_BOOKED)
+    completed_events = sum(1 for e in filtered if e.status == EventStatus.COMPLETED)
+    total_candidate_tickets = sum(e.registered_tickets for e in filtered)
+    total_employer_booths = sum(e.booked_booths for e in filtered)
+
+    # Dynamic KPI targets:
+    # Monthly Targets: 2,500 candidates, 100 employer booths
+    # Yearly / All Time Targets: 20,000 candidates, 1,000 employer booths
+    if period in ["month", "next_month"]:
+        candidate_target = 2500
+        booth_target = 100
+    else: # "year", "all"
+        candidate_target = 20000
+        booth_target = 1000
+
+    candidate_pct = min(100, round((total_candidate_tickets / candidate_target) * 100, 1)) if candidate_target > 0 else 0
+    booth_pct = min(100, round((total_employer_booths / booth_target) * 100, 1)) if booth_target > 0 else 0
+
+    # Detect active venue clashes & same-date schedule risks
     clashes_count = 0
-    for i in range(len(all_events)):
-        for j in range(i + 1, len(all_events)):
-            e1, e2 = all_events[i], all_events[j]
-            if e1.status in [EventStatus.CANCELLED, EventStatus.DRAFT, EventStatus.COMPLETED] or e2.status in [EventStatus.CANCELLED, EventStatus.DRAFT, EventStatus.COMPLETED]:
-                continue
-            if (e1.location.strip().lower() == e2.location.strip().lower() and
-                e1.hall.strip().lower() == e2.hall.strip().lower()):
-                if max(e1.start_time, e2.start_time) < min(e1.end_time, e2.end_time):
-                    clashes_count += 1
+    date_counts = {}
+    for e in filtered:
+        if e.status in [EventStatus.CANCELLED]:
+            continue
+        d = e.start_time.date()
+        date_counts[d] = date_counts.get(d, 0) + 1
+
+    for d, cnt in date_counts.items():
+        if cnt > 1:
+            clashes_count += (cnt - 1)
 
     return {
+        "period": period,
         "total_events": total_events,
         "active_events": active_events,
         "fully_booked_events": fully_booked,
         "completed_events": completed_events,
         "total_candidate_registrations": total_candidate_tickets,
+        "candidate_target": candidate_target,
+        "candidate_pct": candidate_pct,
         "total_employer_booths_booked": total_employer_booths,
+        "booth_target": booth_target,
+        "booth_pct": booth_pct,
         "detected_schedule_clashes": clashes_count
+    }
+
+
+@app.get("/api/clashes")
+def get_detected_clashes(period: Optional[str] = Query("year")):
+    """
+    Returns a detailed list of all detected venue clashes and same-date schedule risks among active/draft events for the selected period.
+    """
+    all_events = store.get_all_events()
+    now = datetime.now()
+
+    # Filter events based on time period to match get_dashboard_stats()
+    if period == "year":
+        filtered = [e for e in all_events if e.start_time.year == now.year or e.start_time.year == 2026]
+    elif period == "month":
+        filtered = [e for e in all_events if e.start_time.year == now.year and e.start_time.month == now.month]
+    elif period == "next_month":
+        if now.month == 12:
+            nm_year, nm_month = now.year + 1, 1
+        else:
+            nm_year, nm_month = now.year, now.month + 1
+        filtered = [e for e in all_events if e.start_time.year == nm_year and e.start_time.month == nm_month]
+    else:
+        filtered = all_events
+
+    active_events = [e for e in filtered if e.status != EventStatus.CANCELLED]
+    
+    clashes_list = []
+    seen_hard_pairs = set()
+
+    # 1. Check Hard Venue & Hall overlaps
+    for i in range(len(active_events)):
+        for j in range(i + 1, len(active_events)):
+            e1, e2 = active_events[i], active_events[j]
+            if (
+                e1.location.strip().lower() == e2.location.strip().lower()
+                and e1.hall.strip().lower() == e2.hall.strip().lower()
+            ):
+                if max(_make_naive(e1.start_time), _make_naive(e2.start_time)) < min(_make_naive(e1.end_time), _make_naive(e2.end_time)):
+                    pair_key = tuple(sorted([e1.id, e2.id]))
+                    if pair_key not in seen_hard_pairs:
+                        seen_hard_pairs.add(pair_key)
+                        clashes_list.append({
+                            "type": "HARD_VENUE_CLASH",
+                            "risk_level": "CRITICAL",
+                            "title": f"Hard Venue Conflict in {e1.hall}",
+                            "date": e1.start_time.strftime("%B %d, %Y"),
+                            "events": [
+                                {
+                                    "id": e1.id,
+                                    "title": e1.title,
+                                    "location": e1.location,
+                                    "hall": e1.hall,
+                                    "time": f"{e1.start_time.strftime('%I:%M %p')} - {e1.end_time.strftime('%I:%M %p')}",
+                                    "status": e1.status.value
+                                },
+                                {
+                                    "id": e2.id,
+                                    "title": e2.title,
+                                    "location": e2.location,
+                                    "hall": e2.hall,
+                                    "time": f"{e2.start_time.strftime('%I:%M %p')} - {e2.end_time.strftime('%I:%M %p')}",
+                                    "status": e2.status.value
+                                }
+                            ],
+                            "description": f"Both events are double-booked at '{e1.location} ({e1.hall})' at overlapping times."
+                        })
+
+    # 2. Check Same-Date Schedule Risks
+    date_map = {}
+    for e in active_events:
+        d_str = _make_naive(e.start_time).strftime("%Y-%m-%d")
+        if d_str not in date_map:
+            date_map[d_str] = []
+        date_map[d_str].append(e)
+
+    for d_str, evts in date_map.items():
+        if len(evts) > 1:
+            date_formatted = _make_naive(evts[0].start_time).strftime("%B %d, %Y")
+            clashes_list.append({
+                "type": "SAME_DATE_WARNING",
+                "risk_level": "WARNING",
+                "title": f"Same-Date Multi-Event Overlap ({len(evts)} Events)",
+                "date": date_formatted,
+                "events": [
+                    {
+                        "id": ev.id,
+                        "title": ev.title,
+                        "location": ev.location,
+                        "hall": ev.hall,
+                        "time": f"{ev.start_time.strftime('%I:%M %p')} - {ev.end_time.strftime('%I:%M %p')}",
+                        "status": ev.status.value
+                    } for ev in evts
+                ],
+                "description": f"{len(evts)} events share this date ({date_formatted}). Verify staffing and venue bandwidth."
+            })
+
+    return {
+        "count": len(clashes_list),
+        "clashes": clashes_list
     }
 
 
@@ -238,6 +373,8 @@ def export_events_csv(
     track: Optional[str] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     search: Optional[str] = None,
+    state: Optional[str] = None,
+    year: Optional[str] = None,
     month: Optional[int] = Query(None, ge=1, le=12)
 ):
     """Export filtered career fairs schedule into CSV format for Events Team managers."""
@@ -247,15 +384,19 @@ def export_events_csv(
     for evt in all_events:
         if category and evt.category.value.lower() != category.lower():
             continue
-        if track and track.lower() != "all" and evt.track.lower() != track.lower():
+        if track and track.lower() not in ["all", "all fields"] and evt.track.lower() != track.lower() and not any(track.lower() in f.lower() for f in (evt.fields or [])):
             continue
-        if status_filter and status_filter.lower() != "all" and evt.status.value.lower() != status_filter.lower():
+        if status_filter and status_filter.lower() not in ["all", "all statuses"] and evt.status.value.lower() != status_filter.lower():
+            continue
+        if state and state.lower() not in ["all", "all states"] and state.lower() not in (evt.state or "").lower() and state.lower() not in evt.location.lower():
+            continue
+        if year and year.lower() not in ["all", "all years"] and year.lower() not in (evt.year or "").lower() and year.lower() not in str(evt.start_time.year):
             continue
         if month and evt.start_time.month != month:
             continue
         if search:
             q = search.lower()
-            if not (q in evt.title.lower() or q in evt.description.lower() or q in evt.location.lower()):
+            if not (q in evt.title.lower() or q in evt.description.lower() or q in evt.location.lower() or (evt.hall and q in evt.hall.lower())):
                 continue
         filtered.append(evt)
 

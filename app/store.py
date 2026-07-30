@@ -142,6 +142,12 @@ def seed_initial_events() -> List[Dict]:
     ]
 
 
+def _make_naive(dt: datetime) -> datetime:
+    if dt is not None and getattr(dt, "tzinfo", None) is not None:
+        return dt.replace(tzinfo=None)
+    return dt
+
+
 class EventStore:
     def __init__(self):
         ensure_data_dir()
@@ -179,7 +185,8 @@ class EventStore:
         modified = False
         for item in self.events_data:
             evt = Event(**item)
-            if evt.end_time < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
+            end_naive = _make_naive(evt.end_time)
+            if end_naive < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
                 evt.status = EventStatus.COMPLETED
                 item["status"] = EventStatus.COMPLETED.value
                 modified = True
@@ -193,7 +200,8 @@ class EventStore:
         for item in self.events_data:
             if item["id"] == event_id:
                 evt = Event(**item)
-                if evt.end_time < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
+                end_naive = _make_naive(evt.end_time)
+                if end_naive < now and evt.status in [EventStatus.ACTIVE, EventStatus.FULLY_BOOKED]:
                     evt.status = EventStatus.COMPLETED
                     if item.get("status") != EventStatus.COMPLETED.value:
                         item["status"] = EventStatus.COMPLETED.value
@@ -205,8 +213,8 @@ class EventStore:
         now = datetime.now()
         event_dict = event_create.model_dump()
         event_dict["id"] = f"tb-evt-{uuid.uuid4().hex[:6]}"
-        event_dict["start_time"] = event_dict["start_time"].isoformat()
-        event_dict["end_time"] = event_dict["end_time"].isoformat()
+        event_dict["start_time"] = _make_naive(event_dict["start_time"]).isoformat()
+        event_dict["end_time"] = _make_naive(event_dict["end_time"]).isoformat()
         event_dict["created_at"] = now.isoformat()
         event_dict["updated_at"] = now.isoformat()
         if isinstance(event_dict["category"], EventCategory):
@@ -224,7 +232,7 @@ class EventStore:
                 update_data = event_update.model_dump(exclude_unset=True)
                 for k, v in update_data.items():
                     if isinstance(v, datetime):
-                        item[k] = v.isoformat()
+                        item[k] = _make_naive(v).isoformat()
                     elif isinstance(v, (EventStatus, EventCategory)):
                         item[k] = v.value
                     else:

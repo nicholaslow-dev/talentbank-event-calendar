@@ -27,22 +27,20 @@
 
   <!-- 2. ADMIN HEADER NAVBAR -->
   <header class="v6-header">
-    <div class="container nav-row">
+    <div class="container nav-row" style="display: flex; justify-content: space-between; align-items: center;">
       <a href="/admin" class="brand-logo-box" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
         <div class="brand-logo-badge">TALENTBANK</div>
         <span style="font-size: 16px; font-weight: 800; letter-spacing: 0.1em; color: #ffffff; text-transform: uppercase;">EVENTS <span style="color: #d6231f;">ADMIN</span></span>
       </a>
 
-      <div class="header-actions">
-        <!-- Admin Dashboard Actions (Visible ONLY when logged in) -->
-        <div id="adminHeaderActions" style="display: none; align-items: center; gap: 10px;">
-          <button class="btn btn-gold" onclick="openAdminDrawer()">
-            <i class="fa-solid fa-plus"></i> Add Event
-          </button>
-          <button class="btn btn-ai" onclick="openAIDrawer()">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant
-          </button>
-          <button class="btn btn-secondary" onclick="logoutAdmin()" title="Logout of Admin Portal">
+      <div class="header-actions" style="margin-left: auto;">
+        <!-- Admin Dashboard User & Logout (Industry Standard Far Right Position) -->
+        <div id="adminHeaderActions" style="display: none; align-items: center; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.85); font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,0.08); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);">
+            <i class="fa-solid fa-user-circle" style="color: #d8b138; font-size: 14px;"></i>
+            <span>Talentbank Admin</span>
+          </div>
+          <button class="btn-hdr-logout" onclick="logoutAdmin()" title="Logout of Admin Portal" style="padding: 7px 16px; background: rgba(214, 35, 31, 0.15); color: #ff6b6b; border: 1px solid rgba(214, 35, 31, 0.35); border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
             <i class="fa-solid fa-right-from-bracket"></i> Logout
           </button>
         </div>
@@ -86,63 +84,208 @@
 
   <!-- 4. DASHBOARD SECTION (Visible ONLY when authenticated) -->
   <main class="container" id="adminDashboardSection" style="display: none; padding-top: 40px; padding-bottom: 80px;">
-    <!-- Real-time Stats & Clash Ticker -->
-    <section class="stats-banner" id="statsBanner">
+    <!-- Team Goal KPI Header & Time Period Selector -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px;">
+      <div>
+        <h3 style="font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: #0a1f44; margin: 0;">
+          <i class="fa-solid fa-bullseye" style="color: #b8860b; margin-right: 6px;"></i> Team Performance & Target KPIs
+        </h3>
+        <p style="font-size: 12.5px; color: #6b6358; margin: 3px 0 0 0;">Track event turnouts, employer booth quotas, and operational milestones.</p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 11.5px; font-weight: 800; color: #6b6358; text-transform: uppercase; letter-spacing: 0.05em;">Period:</span>
+        <select id="kpiPeriodSelect" onchange="loadStats()" style="padding: 8px 14px; background: #ffffff; border: 1.5px solid #dcd6c8; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #0a1f44; cursor: pointer; outline: none;">
+          <option value="year" selected>This Year</option>
+          <option value="month">This Month</option>
+          <option value="next_month">Next Month</option>
+          <option value="all">All Time</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Real-time Stats & KPI Banner -->
+    <section class="stats-banner" id="statsBanner" style="margin-bottom: 28px;">
       <div class="stat-item">
         <span class="stat-label">Total Career Fairs</span>
         <span class="stat-value primary" id="statTotal">--</span>
+        <span style="font-size: 11px; color: #777; margin-top: 4px;" id="statTotalSub">Scheduled Fairs</span>
       </div>
       <div class="stat-item">
         <span class="stat-label">Active Fairs</span>
         <span class="stat-value success" id="statActive">--</span>
+        <span style="font-size: 11px; color: #2e7d32; margin-top: 4px;" id="statActiveSub">Live & Open</span>
       </div>
-      <div class="stat-item">
+      <div class="stat-item" style="position: relative;">
         <span class="stat-label">Registered Candidates</span>
         <span class="stat-value" id="statCandidates">--</span>
+        <div style="margin-top: 6px;">
+          <div style="display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #555; margin-bottom: 3px;">
+            <span>Target: <strong id="statCandTarget">20,000</strong></span>
+            <span id="statCandPct" style="color: #b8860b; font-weight: 800;">75% Goal</span>
+          </div>
+          <div style="width: 100%; height: 6px; background: #e0e0e0; border-radius: 10px; overflow: hidden;">
+            <div id="statCandBar" style="width: 75%; height: 100%; background: linear-gradient(90deg, #d8b138, #b8860b); border-radius: 10px; transition: width 0.4s ease;"></div>
+          </div>
+        </div>
       </div>
-      <div class="stat-item">
+      <div class="stat-item" style="position: relative;">
         <span class="stat-label">Employer Booths</span>
         <span class="stat-value" id="statBooths">--</span>
+        <div style="margin-top: 6px;">
+          <div style="display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #555; margin-bottom: 3px;">
+            <span>Target: <strong id="statBoothTarget">1,000</strong></span>
+            <span id="statBoothPct" style="color: #0a1f44; font-weight: 800;">75% Goal</span>
+          </div>
+          <div style="width: 100%; height: 6px; background: #e0e0e0; border-radius: 10px; overflow: hidden;">
+            <div id="statBoothBar" style="width: 75%; height: 100%; background: linear-gradient(90deg, #0a1f44, #1b3b6f); border-radius: 10px; transition: width 0.4s ease;"></div>
+          </div>
+        </div>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Detected Clashes</span>
+      <div class="stat-item" onclick="openDetectedClashesModal()" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;" title="Click to view full details of detected clashes and schedule risks">
+        <span class="stat-label" style="display: inline-flex; align-items: center; gap: 4px;">Detected Clashes <i class="fa-solid fa-up-right-from-square" style="font-size: 10px; color: #b8860b;"></i></span>
         <span class="stat-value warning" id="statClashes">--</span>
+        <span style="font-size: 11px; color: #777; margin-top: 4px;" id="statClashSub">Click to View Details</span>
       </div>
     </section>
 
-    <!-- Toolbar: Status Filters & Search & View Toggle -->
-    <section class="toolbar">
-      <div class="filter-pills" id="statusFilters">
-        <button class="pill active" data-status="all">All Events</button>
-        <button class="pill" data-status="ACTIVE">ACTIVE</button>
-        <button class="pill" data-status="DRAFT">DRAFT</button>
-        <button class="pill" data-status="FULLY_BOOKED">FULLY_BOOKED</button>
-        <button class="pill" data-status="COMPLETED">COMPLETED</button>
-        <button class="pill" data-status="CANCELLED">CANCELLED</button>
+    <!-- Unified Admin Filter Bar -->
+    <section style="background: #ffffff; border: 1px solid #e2dac7; border-radius: 14px; padding: 20px 24px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(10, 31, 68, 0.03);">
+      
+      <!-- Top Row: Primary Search & Filter Dropdowns with Aligned Labels & Heights -->
+      <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px;">
+        
+        <!-- SEARCH Input -->
+        <div style="flex: 1.8; min-width: 200px; text-align: left;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">SEARCH</label>
+          <div class="search-box" style="width: 100%; min-width: 0;">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" oninput="renderCurrentView()" placeholder="Search title, venue, hall..." style="padding-top: 9px; padding-bottom: 9px; border-radius: 8px;">
+          </div>
+        </div>
+
+        <!-- WHEN Column -->
+        <div style="flex: 1; min-width: 110px; text-align: left;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">WHEN</label>
+          <div class="cf-combobox-wrapper" id="wrapperWhen">
+            <input type="text" id="whenInput" placeholder="All years" class="cf-combobox-input" onclick="openCombobox('dropdownWhen')" onfocus="openCombobox('dropdownWhen')" oninput="filterComboboxOptions('dropdownWhen', this.value)" autocomplete="off" />
+            <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownWhen', event)"></i>
+            <div class="cf-combobox-dropdown" id="dropdownWhen">
+              <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', 'All years')">All years</div>
+              <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', '2026')">2026</div>
+              <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', '2027')">2027</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE Column -->
+        <div style="flex: 1.2; min-width: 125px; text-align: left;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">STATE</label>
+          <div class="cf-combobox-wrapper" id="wrapperState">
+            <input type="text" id="stateInput" placeholder="All states" class="cf-combobox-input" onclick="openCombobox('dropdownState')" onfocus="openCombobox('dropdownState')" oninput="filterComboboxOptions('dropdownState', this.value)" autocomplete="off" />
+            <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownState', event)"></i>
+            <div class="cf-combobox-dropdown" id="dropdownState">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- FIELD Column -->
+        <div style="flex: 1.6; min-width: 150px; text-align: left;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">FIELD</label>
+          <div class="cf-combobox-wrapper" id="wrapperField">
+            <input type="text" id="fieldInput" placeholder="All fields" class="cf-combobox-input" onclick="openCombobox('dropdownField')" onfocus="openCombobox('dropdownField')" oninput="filterComboboxOptions('dropdownField', this.value)" autocomplete="off" />
+            <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownField', event)"></i>
+            <div class="cf-combobox-dropdown" id="dropdownField">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- STATUS Column -->
+        <div style="flex: 1.2; min-width: 125px; text-align: left;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">STATUS</label>
+          <div class="cf-combobox-wrapper" id="wrapperStatus">
+            <input type="text" id="statusInput" placeholder="Active / Draft / Full" class="cf-combobox-input" onclick="openCombobox('dropdownStatus')" onfocus="openCombobox('dropdownStatus')" oninput="filterComboboxOptions('dropdownStatus', this.value)" autocomplete="off" />
+            <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownStatus', event)"></i>
+            <div class="cf-combobox-dropdown" id="dropdownStatus">
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'Active / Draft / Full')">Active / Draft / Full (Default)</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'All Statuses')">All Statuses</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'ACTIVE')">ACTIVE</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'DRAFT')">DRAFT</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'FULLY_BOOKED')">FULLY_BOOKED</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'COMPLETED')">COMPLETED</div>
+              <div class="cf-option" onclick="selectComboboxOption('statusInput', 'dropdownStatus', 'CANCELLED')">CANCELLED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESET FILTERS Button (With transparent label for perfect vertical alignment!) -->
+        <div style="display: flex; flex-direction: column; justify-content: flex-end;">
+          <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: transparent; margin-bottom: 8px; user-select: none;">RESET</label>
+          <button onclick="resetAdminFilters()" class="cf-reset-btn" title="Reset all search filters" style="height: 38px; padding: 0 8px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-rotate-left" style="color: #b8860b; font-size: 12px;"></i> RESET FILTERS
+          </button>
+        </div>
+
       </div>
 
-      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-        <button onclick="exportFilteredCSV()" class="btn btn-secondary" style="gap: 8px; font-size: 12px; height: 38px; display: inline-flex; align-items: center; cursor: pointer;" title="Export Filtered Schedule Report to Excel/CSV">
-          <i class="fa-solid fa-file-csv" style="color: #27ae60; font-size: 14px;"></i> Export Filtered CSV
+      <!-- Crisp Divider Line -->
+      <div style="height: 1px; background: #f0eae1; margin-bottom: 16px;"></div>
+
+      <!-- Bottom Row: Meta Results & Actions Bar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+        
+        <!-- Left: Event Count Live Indicator -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="display: inline-block; width: 8px; height: 8px; background: #27ae60; border-radius: 50%;"></span>
+          <span style="font-size: 13px; font-weight: 700; color: #0a1f44;" id="adminFilteredCount">Showing 35 events</span>
+        </div>
+
+        <!-- Right: Export CSV & View Switcher -->
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <button onclick="exportFilteredCSV()" class="btn btn-secondary" style="height: 36px; padding: 0 14px; background: #ffffff; border: 1.5px solid #27ae60; border-radius: 8px; font-size: 12px; font-weight: 700; color: #27ae60; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s ease;" title="Export Filtered Schedule Report to Excel/CSV">
+            <i class="fa-solid fa-file-csv" style="font-size: 14px;"></i> Export CSV
+          </button>
+
+          <div class="view-toggle">
+            <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')">
+              <i class="fa-solid fa-grip"></i> Cards
+            </button>
+            <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')">
+              <i class="fa-solid fa-list-ul"></i> Timeline
+            </button>
+            <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
+              <i class="fa-solid fa-calendar-days"></i> Calendar
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Separate Action Space (Below Cards / Timeline / Calendar view buttons, outside filter card box) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding: 14px 20px; background: #ffffff; border: 1px solid #e2dac7; border-radius: 12px; box-shadow: 0 4px 16px rgba(10, 31, 68, 0.04);">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 36px; height: 36px; background: rgba(201, 166, 107, 0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #b8860b;">
+          <i class="fa-solid fa-sliders" style="font-size: 16px;"></i>
+        </div>
+        <div>
+          <h4 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #0a1f44; font-family: var(--font-sans);">Quick Operations</h4>
+          <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #6b6358;">Add new events manually or trigger AI natural language scheduling commands.</p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button class="btn-hdr-gold" onclick="openAdminDrawer()" style="height: 40px; padding: 0 20px; background: linear-gradient(135deg, #059669, #047857); color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28); transition: all 0.2s ease;">
+          <i class="fa-solid fa-plus"></i> Add Event
         </button>
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input type="text" class="search-input" id="searchInput" placeholder="Search event, venue...">
-        </div>
 
-        <div class="view-toggle">
-          <button class="view-btn active" id="viewBtnGrid" onclick="switchView('grid')">
-            <i class="fa-solid fa-grip"></i> Cards
-          </button>
-          <button class="view-btn" id="viewBtnTimeline" onclick="switchView('timeline')">
-            <i class="fa-solid fa-list-ul"></i> Timeline
-          </button>
-          <button class="view-btn" id="viewBtnCalendar" onclick="switchView('calendar')">
-            <i class="fa-solid fa-calendar-days"></i> Calendar
-          </button>
-        </div>
+        <button class="btn-hdr-ai" onclick="openAIDrawer()" style="height: 40px; padding: 0 20px; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28); transition: all 0.2s ease;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant
+        </button>
       </div>
-    </section>
+    </div>
 
     <!-- Admin Event Grid -->
     <section class="events-grid" id="eventsGrid"></section>
@@ -152,16 +295,16 @@
       <div class="calendar-header">
         <div style="display: flex; align-items: center; gap: 16px;">
           <h2 class="calendar-month-title" id="calendarMonthTitle">August 2026</h2>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-secondary" onclick="prevCalendarMonth()" title="Previous Month"><i
-                class="fa-solid fa-chevron-left"></i></button>
-            <button class="btn btn-secondary" onclick="todayCalendarMonth()" title="Current Month">Today</button>
-            <button class="btn btn-secondary" onclick="nextCalendarMonth()" title="Next Month"><i
-                class="fa-solid fa-chevron-right"></i></button>
+          <div style="display: flex; gap: 8px;">
+            <button class="cal-nav-btn" onclick="prevCalendarMonth()" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="cal-nav-btn" onclick="todayCalendarMonth()" title="Jump to Nearest Active Event Month"><i class="fa-regular fa-calendar-check" style="color: #b8860b;"></i> Nearest Event</button>
+            <button class="cal-nav-btn" onclick="nextCalendarMonth()" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
           </div>
         </div>
         <div>
-          <span style="font-size: 13px; color: var(--text-muted);">Click any event tag to edit schedule</span>
+          <div class="cal-view-note">
+            <i class="fa-solid fa-circle-info" style="color: #b8860b;"></i> Click any event tag to edit schedule
+          </div>
         </div>
       </div>
       <div class="calendar-days-grid" id="calendarGrid"></div>
@@ -175,14 +318,14 @@
   <div class="drawer-backdrop" id="adminBackdrop" onclick="closeAdminDrawer()"></div>
   <div class="drawer-panel" id="adminPanel">
     <div class="drawer-header">
-      <h2 class="drawer-title" id="adminDrawerTitle"><i class="fa-solid fa-pen-to-square"></i> Events Team Admin</h2>
-      <button class="close-btn" onclick="closeAdminDrawer()">&times;</button>
+      <h2 class="drawer-title" id="adminDrawerTitle"><i class="fa-solid fa-plus-circle" style="color: #b8860b;"></i> Add New Career Fair</h2>
+      <button class="close-btn" onclick="closeAdminDrawer()" title="Close">&times;</button>
     </div>
 
     <!-- Live Clash Auditor Warning -->
-    <div class="clash-warning-box" id="adminClashBox" style="display: none;">
-      <strong><i class="fa-solid fa-triangle-exclamation"></i> Live Venue Clash Warning!</strong>
-      <div id="adminClashMessage" style="margin-top: 4px;"></div>
+    <div class="clash-warning-box" id="adminClashBox" style="display: none; background: #fff3cd; border: 1.5px solid #ffeeba; border-radius: 10px; padding: 14px; margin-bottom: 20px; color: #856404; font-size: 13px;">
+      <strong><i class="fa-solid fa-triangle-exclamation" style="color: #d92525;"></i> Live Venue Clash Warning!</strong>
+      <div id="adminClashMessage" style="margin-top: 4px; font-weight: 600;"></div>
     </div>
 
     <form id="adminForm" onsubmit="handleAdminFormSubmit(event)">
@@ -190,73 +333,162 @@
 
       <div class="form-group">
         <label class="form-label">Event Title</label>
-        <input type="text" class="form-input" id="formTitle" required placeholder="e.g. KL AI Career Summit 2026">
+        <input type="text" class="form-input" id="formTitle" required placeholder="e.g. Kuala Lumpur Tech & AI Career Fair 2026">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Track & Category</label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <input type="text" class="form-input" id="formTrack" required placeholder="Tech & AI">
-          <select class="form-select" id="formCategory">
-            <option value="Career Fair">Career Fair</option>
-            <option value="Campus Expo">Campus Expo</option>
-            <option value="Employer Networking">Employer Networking</option>
-            <option value="Awards Festival">Awards Festival</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Location & Hall</label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <input type="text" class="form-input" id="formLocation" required placeholder="Sunway Pyramid"
-            oninput="auditClashLive()">
-          <input type="text" class="form-input" id="formHall" required placeholder="Hall A" oninput="auditClashLive()">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Start Time & End Time</label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <input type="datetime-local" class="form-input" id="formStartTime" required onchange="auditClashLive()">
-          <input type="datetime-local" class="form-input" id="formEndTime" required onchange="auditClashLive()">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Capacity Limits</label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div>
-            <span style="font-size: 11px; color: var(--warm-grey-light);">Employer Booths</span>
-            <input type="number" class="form-input" id="formCapBooths" value="30" min="1">
+            <label class="form-label">Track (Industry Pillar)</label>
+            <select class="form-select" id="formTrack" required>
+              <option value="Tech & AI">Tech & AI</option>
+              <option value="Graduate Choice">Graduate Choice</option>
+              <option value="Creative & Digital Media">Creative & Digital Media</option>
+              <option value="Engineering & Tech">Engineering & Tech</option>
+              <option value="Finance & Business">Finance & Business</option>
+              <option value="Accounting & Audit">Accounting & Audit</option>
+              <option value="Banking & Financial Services">Banking & Financial Services</option>
+              <option value="Medical & Life Sciences">Medical & Life Sciences</option>
+              <option value="Management & Marketing">Management & Marketing</option>
+              <option value="Human Resource">Human Resource</option>
+              <option value="Semiconductor & Digital">Semiconductor & Digital</option>
+              <option value="Sustainable Tech & Energy">Sustainable Tech & Energy</option>
+              <option value="Campus Fairs">Campus Fairs</option>
+              <option value="General Recruitment">General Recruitment</option>
+              <option value="Sponsorship & Employer Branding">Sponsorship & Employer Branding</option>
+              <option value="Virtual Recruitment">Virtual Recruitment</option>
+            </select>
           </div>
           <div>
-            <span style="font-size: 11px; color: var(--warm-grey-light);">Candidate Tickets</span>
-            <input type="number" class="form-input" id="formCapTickets" value="500" min="1">
+            <label class="form-label">Category (Event Format)</label>
+            <select class="form-select" id="formCategory" required>
+              <option value="Career Fair">Career Fair</option>
+              <option value="Campus Expo">Campus Expo</option>
+              <option value="Employer Networking">Employer Networking</option>
+              <option value="Awards Festival">Awards Festival</option>
+              <option value="Virtual Fair">Virtual Fair</option>
+              <option value="Sponsorship Expo">Sponsorship Expo</option>
+            </select>
           </div>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Eligible Academic Fields</label>
+        
+        <!-- Interactive Tag Chips Container -->
+        <div class="tag-container-box" id="fieldsTagContainer" onclick="focusFieldInput()">
+          <div id="chipsWrapper" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
+          <input type="text" id="tagInputField" placeholder="Type or click field below to add..." oninput="filterFieldsPickerOptions(this.value)" onkeydown="handleTagInputKey(event)" style="border: none; outline: none; background: transparent; font-size: 12.5px; flex: 1; min-width: 160px; padding: 4px 0;">
+        </div>
+
+        <!-- Scrollable Selectable Fields List -->
+        <div class="fields-picker-dropdown" id="fieldsPickerDropdown">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="form-label">Year</label>
+            <select class="form-select" id="formYear" required>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">State</label>
+            <select class="form-select" id="formState" required>
+              <option value="Kuala Lumpur">Kuala Lumpur</option>
+              <option value="Selangor">Selangor</option>
+              <option value="Penang">Penang</option>
+              <option value="Johor">Johor</option>
+              <option value="Melaka">Melaka</option>
+              <option value="Perak">Perak</option>
+              <option value="Kedah">Kedah</option>
+              <option value="Pahang">Pahang</option>
+              <option value="Negeri Sembilan">Negeri Sembilan</option>
+              <option value="Kelantan">Kelantan</option>
+              <option value="Terengganu">Terengganu</option>
+              <option value="Perlis">Perlis</option>
+              <option value="Sabah">Sabah</option>
+              <option value="Sarawak">Sarawak</option>
+              <option value="Labuan">Labuan</option>
+              <option value="Putrajaya">Putrajaya</option>
+              <option value="International">International</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="form-label">Location (Venue Name)</label>
+            <input type="text" class="form-input" id="formLocation" required placeholder="Sunway Pyramid Convention Centre" oninput="auditClashLive()">
+          </div>
+          <div>
+            <label class="form-label">Venue Hall</label>
+            <input type="text" class="form-input" id="formHall" required placeholder="Hall A" oninput="auditClashLive()">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="form-label">Start Datetime</label>
+            <input type="datetime-local" class="form-input" id="formStartTime" required onchange="auditClashLive()">
+          </div>
+          <div>
+            <label class="form-label">End Datetime</label>
+            <input type="datetime-local" class="form-input" id="formEndTime" required onchange="auditClashLive()">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="form-label">Employer Booth Limit</label>
+            <input type="number" class="form-input" id="formCapBooths" value="30" min="1" required>
+          </div>
+          <div>
+            <label class="form-label">Candidate Ticket Limit</label>
+            <input type="number" class="form-input" id="formCapTickets" value="500" min="1" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Banner Image URL</label>
+        <input type="url" class="form-input" id="formBannerUrl" placeholder="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80">
       </div>
 
       <div class="form-group">
         <label class="form-label">Event Status</label>
-        <select class="form-select" id="formStatus">
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="RESCHEDULED">RESCHEDULED</option>
-          <option value="FULLY_BOOKED">FULLY_BOOKED</option>
-          <option value="CANCELLED">CANCELLED</option>
+        <select class="form-select" id="formStatus" style="font-weight: 700; color: #0a1f44;">
+          <option value="ACTIVE">ACTIVE (Open for Registrations)</option>
+          <option value="DRAFT">DRAFT (Internal Review)</option>
+          <option value="FULLY_BOOKED">FULLY_BOOKED (Waitlist Mode)</option>
+          <option value="COMPLETED">COMPLETED (Event Concluded)</option>
+          <option value="CANCELLED">CANCELLED (Notice Banner)</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Description</label>
-        <textarea class="form-textarea" id="formDesc" rows="3" placeholder="Brief event description..."></textarea>
+        <label class="form-label">Event Description</label>
+        <textarea class="form-textarea" id="formDesc" rows="3" placeholder="Enter full career fair description, participating sectors, and highlight details..."></textarea>
       </div>
 
-      <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <button type="submit" class="btn-red-action" style="flex-grow: 1; justify-content: center;">Save Event
-          Changes</button>
-        <button type="button" class="btn btn-secondary" onclick="closeAdminDrawer()">Cancel</button>
+      <div style="display: flex; gap: 12px; margin-top: 24px; align-items: center;">
+        <button type="submit" class="btn-red-action" style="flex-grow: 1; justify-content: center; padding: 13px; font-size: 13px;">
+          <i class="fa-solid fa-check" style="margin-right: 6px;"></i> SAVE EVENT CHANGES
+        </button>
+        <button type="button" onclick="closeAdminDrawer()" style="padding: 13px 20px; background: #f8f6f0; border: 1.5px solid #dcd6c8; border-radius: 8px; font-weight: 700; color: #0a1f44; cursor: pointer; font-size: 13px;">
+          Cancel
+        </button>
       </div>
     </form>
   </div>
@@ -265,27 +497,188 @@
   <div class="drawer-backdrop" id="aiBackdrop" onclick="closeAIDrawer()"></div>
   <div class="drawer-panel" id="aiPanel">
     <div class="drawer-header">
-      <h2 class="drawer-title" style="color: var(--champagne);"><i class="fa-solid fa-wand-magic-sparkles"></i> AI
-        Assistant</h2>
-      <button class="close-btn" onclick="closeAIDrawer()">&times;</button>
+      <h2 class="drawer-title" style="color: #6c5ce7;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Schedule Assistant</h2>
+      <button class="close-btn" onclick="closeAIDrawer()" title="Close">&times;</button>
     </div>
 
-    <div class="ai-chat-box">
-      <div class="ai-messages" id="aiMessages">
-        <div class="msg msg-assistant">
-          👋 Hello! I am your Talentbank AI Assistant. You can edit event schedules using plain English!
-          <br><br><strong>Examples you can try:</strong>
-          <br>• <em>"Move Penang Fair to 2026-10-15 at 10:00 AM"</em>
-          <br>• <em>"Cancel Johor Sustainable Summit"</em>
-          <br>• <em>"Add new fair KL Tech Day on 2026-11-01 at 09:00 AM"</em>
+    <p style="font-size: 13px; color: #6b6358; margin: 0 0 16px 0; line-height: 1.4;">
+      Edit and manage Talentbank event schedules using plain English commands. The AI automatically parses dates, checks for venue clashes, and updates the database.
+    </p>
+
+    <!-- Interactive Prompt Pill Suggestions -->
+    <div style="margin-bottom: 18px;">
+      <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6358; display: block; margin-bottom: 8px;">Try Prompt Shortcuts:</span>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" onclick="setAIPrompt('Move Penang Fair to 2026-10-15 at 10:00 AM')" style="text-align: left; padding: 9px 12px; background: #f8f6f0; border: 1px solid #e2dac7; border-radius: 8px; font-size: 12px; color: #0a1f44; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+          💡 <em>"Move Penang Fair to 2026-10-15 at 10:00 AM"</em>
+        </button>
+        <button type="button" onclick="setAIPrompt('Cancel Cyberjaya AI Developer Hiring Day')" style="text-align: left; padding: 9px 12px; background: #f8f6f0; border: 1px solid #e2dac7; border-radius: 8px; font-size: 12px; color: #0a1f44; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+          💡 <em>"Cancel Cyberjaya AI Developer Hiring Day"</em>
+        </button>
+        <button type="button" onclick="setAIPrompt('Add new fair KL Tech Day on 2026-11-01 at 09:00 AM')" style="text-align: left; padding: 9px 12px; background: #f8f6f0; border: 1px solid #e2dac7; border-radius: 8px; font-size: 12px; color: #0a1f44; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+          💡 <em>"Add new fair KL Tech Day on 2026-11-01 at 09:00 AM"</em>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Messages Log Area -->
+    <div style="flex: 1; min-height: 180px; background: #f8f6f0; border: 1.5px solid #e2dac7; border-radius: 12px; padding: 16px; margin-bottom: 16px; overflow-y: auto;" id="aiMessages">
+      <div style="font-size: 13px; color: #0a1f44; line-height: 1.5;">
+        👋 <strong>Hello! I am your Talentbank AI Assistant.</strong><br>
+        Type a command below to add, reschedule, or cancel events automatically.
+      </div>
+    </div>
+
+    <!-- AI Input Command Box -->
+    <form id="aiForm" onsubmit="handleAISubmit(event)" style="display: flex; gap: 8px;">
+      <input type="text" class="form-input" id="aiPrompt" placeholder="Type plain English command..." required style="flex: 1; font-size: 13px;">
+      <button type="submit" style="padding: 0 18px; background: #6c5ce7; color: #ffffff; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- Custom Branded Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteConfirmBackdrop" onclick="closeDeleteConfirmModal()" style="display: none; position: fixed; inset: 0; background: rgba(10, 31, 68, 0.65); backdrop-filter: blur(4px); z-index: 2500; align-items: center; justify-content: center; opacity: 0; pointer-events: auto; transition: opacity 0.25s ease;">
+    <div class="modal-content" style="background: #ffffff; width: 90%; max-width: 480px; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid rgba(226, 218, 199, 0.6); transform: scale(0.95); transition: transform 0.25s ease; font-family: var(--font-sans);" onclick="event.stopPropagation()">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #fee2e2; display: flex; align-items: center; justify-content: center; color: #dc2626; font-size: 18px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0a1f44;">Confirm Event Deletion</h3>
+        </div>
+        <button type="button" onclick="closeDeleteConfirmModal()" style="background: transparent; border: none; font-size: 20px; color: #6b6358; cursor: pointer;">&times;</button>
+      </div>
+
+      <p style="margin: 0 0 16px 0; font-size: 14px; color: #4a5568; line-height: 1.5;">
+        Are you sure you want to delete <strong id="deleteConfirmTitle" style="color: #0a1f44;"></strong>?
+      </p>
+
+      <div style="background: #fff5f5; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; display: flex; gap: 10px; align-items: flex-start;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626; margin-top: 2px; font-size: 15px;"></i>
+        <div style="font-size: 12.5px; color: #991b1b; line-height: 1.45;">
+          <strong>Warning:</strong> <span id="deleteConfirmWarningText">This action will remove all candidate registrations and employer booth allocations associated with this fair.</span>
         </div>
       </div>
 
-      <form id="aiForm" onsubmit="handleAISubmit(event)" class="ai-input-container">
-        <input type="text" class="form-input" id="aiPrompt" placeholder="Type AI command..." required>
-        <button type="submit" class="btn-gold-action" style="padding: 10px 16px;"><i
-            class="fa-solid fa-paper-plane"></i></button>
-      </form>
+      <div style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button type="button" onclick="closeDeleteConfirmModal()" style="padding: 10px 18px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;">
+          Cancel
+        </button>
+        <button type="button" id="deleteConfirmSubmitBtn" onclick="confirmDeleteEventExecution()" style="padding: 10px 20px; background: #dc2626; color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); transition: all 0.2s ease;">
+          <i class="fa-solid fa-trash"></i> Confirm Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Conflict Warning Confirmation Modal -->
+  <div class="modal-backdrop" id="saveConflictBackdrop" onclick="closeSaveConflictModal()" style="display: none; position: fixed; inset: 0; background: rgba(10, 31, 68, 0.65); backdrop-filter: blur(4px); z-index: 2600; align-items: center; justify-content: center; opacity: 0; pointer-events: auto; transition: opacity 0.25s ease;">
+    <div class="modal-content" style="background: #ffffff; width: 90%; max-width: 480px; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid rgba(226, 218, 199, 0.6); transform: scale(0.95); transition: transform 0.25s ease; font-family: var(--font-sans);" onclick="event.stopPropagation()">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #fffbeb; display: flex; align-items: center; justify-content: center; color: #b8860b; font-size: 18px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0a1f44;">Schedule Warning Detected</h3>
+        </div>
+        <button type="button" onclick="closeSaveConflictModal()" style="background: transparent; border: none; font-size: 20px; color: #6b6358; cursor: pointer;">&times;</button>
+      </div>
+
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #b8860b; margin-top: 2px; font-size: 15px;"></i>
+        <div style="font-size: 12.5px; color: #92400e; line-height: 1.45;" id="saveConflictMessage">
+          A schedule conflict or same-date overlap was detected for this event time slot.
+        </div>
+      </div>
+
+      <p style="margin: 0 0 20px 0; font-size: 13px; font-weight: 600; color: #0a1f44;">
+        Do you still want to proceed and save this event anyway?
+      </p>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button type="button" onclick="closeSaveConflictModal()" style="padding: 10px 18px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;">
+          Cancel & Review
+        </button>
+        <button type="button" onclick="executeActualSaveEvent()" style="padding: 10px 20px; background: #b8860b; color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(184, 134, 11, 0.3); transition: all 0.2s ease;">
+          <i class="fa-solid fa-check"></i> Proceed & Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detected Clashes & Schedule Risks Breakdown Modal -->
+  <div class="modal-backdrop" id="detectedClashesBackdrop" onclick="closeDetectedClashesModal()" style="display: none; position: fixed; inset: 0; background: rgba(10, 31, 68, 0.65); backdrop-filter: blur(4px); z-index: 2700; align-items: center; justify-content: center; opacity: 0; pointer-events: auto; transition: opacity 0.25s ease;">
+    <div class="modal-content" style="background: #ffffff; width: 92%; max-width: 620px; max-height: 85vh; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid rgba(226, 218, 199, 0.6); transform: scale(0.95); transition: transform 0.25s ease; font-family: var(--font-sans); display: flex; flex-direction: column;" onclick="event.stopPropagation()">
+      
+      <!-- Modal Header -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2dac7;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #fff5f5; display: flex; align-items: center; justify-content: center; color: #dc2626; font-size: 18px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0a1f44;">Detected Clashes & Schedule Risks</h3>
+            <span style="font-size: 12px; color: #777;">Active venue collisions and same-date multi-event risks</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeDetectedClashesModal()" style="background: transparent; border: none; font-size: 22px; color: #6b6358; cursor: pointer;">&times;</button>
+      </div>
+
+      <!-- Scrollable Container for Clash Cards -->
+      <div id="detectedClashesList" style="overflow-y: auto; flex: 1; padding-right: 4px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="text-align: center; color: #888; padding: 30px 0;">Loading clashes data...</div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end;">
+        <button type="button" onclick="closeDetectedClashesModal()" style="padding: 9px 20px; background: #0a1f44; color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Event Detail Pop-up Card Modal (Matching User Portal) -->
+  <div class="modal-backdrop" id="eventDetailBackdrop" onclick="closeEventDetailModal()" style="display: none; position: fixed; inset: 0; background: rgba(10, 31, 68, 0.65); backdrop-filter: blur(4px); z-index: 2800; align-items: center; justify-content: center; opacity: 0; pointer-events: auto; transition: opacity 0.25s ease;">
+    <div class="modal-content" style="background: #ffffff; width: 92%; max-width: 520px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid rgba(226, 218, 199, 0.6); transform: scale(0.95); transition: transform 0.25s ease; font-family: var(--font-sans); position: relative;" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeEventDetailModal()" style="position: absolute; top: 12px; right: 12px; z-index: 10; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; color: #333; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">&times;</button>
+      <div id="eventDetailCardContent"></div>
+    </div>
+  </div>
+
+  <!-- Holiday Detail Modal (Exact Photo 1 Design) -->
+  <div class="modal-backdrop" id="holidayDetailBackdrop" onclick="closeHolidayModal()" style="display: none; position: fixed; inset: 0; background: rgba(10, 31, 68, 0.65); backdrop-filter: blur(4px); z-index: 2850; align-items: center; justify-content: center; opacity: 0; pointer-events: auto; transition: opacity 0.25s ease;">
+    <div class="modal-content" style="background: #ffffff; width: 90%; max-width: 420px; border-radius: 16px; padding: 24px; text-align: left; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid rgba(226, 218, 199, 0.6); transform: scale(0.95); transition: transform 0.25s ease; font-family: var(--font-sans);" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="holidayModalIcon" style="font-size: 26px;">🇲🇾</span>
+          <h3 style="font-size: 18px; font-weight: 800; color: #0a1f44; margin: 0;">Malaysia Public Holiday</h3>
+        </div>
+        <button type="button" onclick="closeHolidayModal()" style="background: none; border: none; font-size: 24px; color: #888888; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+      </div>
+      
+      <div style="text-align: left; background: #fdfefe; border: 1.5px solid #f5c6cb; padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+        <h4 style="font-size: 16px; font-weight: 800; color: #900c3f; margin: 0 0 6px 0;" id="holidayModalName">Hari Kebangsaan / National Day</h4>
+        <div style="font-size: 13px; color: #555; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+          <i class="fa-regular fa-calendar-days" style="color: #b8860b;"></i>
+          <span id="holidayModalDate">August 31, 2026</span>
+        </div>
+        <div style="font-size: 11.5px; font-weight: 700; color: #721c24; background: #f8d7da; padding: 4px 10px; border-radius: 20px; display: inline-block;" id="holidayModalCategory">
+          National Holiday
+        </div>
+      </div>
+
+      <div style="font-size: 12.5px; color: #666; text-align: left; line-height: 1.5; margin-bottom: 20px; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px solid #e9ecef;">
+        <i class="fa-solid fa-circle-info" style="color: #0a1f44; margin-right: 4px;"></i>
+        <span>Public holidays in Malaysia affect venue opening hours and public transport schedules. Check event details or contact organizers for specific event operation hours.</span>
+      </div>
+
+      <button onclick="closeHolidayModal()" style="width: 100%; padding: 12px; background: #0a1f44; color: #ffffff; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
+        CLOSE
+      </button>
     </div>
   </div>
 
@@ -297,7 +690,7 @@
     <i class="fa-solid fa-arrow-up"></i>
   </button>
 
-  <script src="/static/admin.js?v=2"></script>
+  <script src="/static/admin.js?v=999"></script>
 </body>
 
 </html>

@@ -212,10 +212,18 @@ function openCombobox(dropdownId) {
   const dropdown = document.getElementById(dropdownId);
   if (dropdown) {
     dropdown.classList.add('open');
+    const wrapper = dropdown.closest('.cf-combobox-wrapper');
+    if (wrapper) {
+      document.querySelectorAll('.cf-combobox-wrapper').forEach(w => w.style.zIndex = '1');
+      wrapper.style.zIndex = '999';
+    }
   }
 }
 
-function toggleCombobox(dropdownId) {
+function toggleCombobox(dropdownId, e) {
+  if (e) {
+    e.stopPropagation();
+  }
   const dropdown = document.getElementById(dropdownId);
   if (dropdown) {
     if (dropdown.classList.contains('open')) {
@@ -299,10 +307,11 @@ function filterEvents() {
     if (fieldVal && fieldVal !== 'All fields' && fieldVal !== 'all') {
       const trk = (event.track || '').toLowerCase();
       const cat = (event.category || '').toLowerCase();
-      const fld = (event.field || '').toLowerCase();
+      const flds = (event.fields || []).map(f => f.toLowerCase());
       const title = (event.title || '').toLowerCase();
       const target = fieldVal.toLowerCase();
-      if (!trk.includes(target) && !cat.includes(target) && !fld.includes(target) && !title.includes(target) && !target.includes(trk)) {
+      const matchesFieldsArray = flds.some(f => f.includes(target));
+      if (!trk.includes(target) && !cat.includes(target) && !matchesFieldsArray && !title.includes(target) && !target.includes(trk)) {
         return false;
       }
     }

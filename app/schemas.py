@@ -21,6 +21,25 @@ class EventCategory(str, Enum):
     SPONSORSHIP_EXPO = "Sponsorship Expo"
 
 
+class EventTrack(str, Enum):
+    TECH_AI = "Tech & AI"
+    GRADUATE_CHOICE = "Graduate Choice"
+    CREATIVE_DIGITAL_MEDIA = "Creative & Digital Media"
+    ENGINEERING_TECH = "Engineering & Tech"
+    FINANCE_BUSINESS = "Finance & Business"
+    ACCOUNTING_AUDIT = "Accounting & Audit"
+    BANKING_FINANCIAL = "Banking & Financial Services"
+    MEDICAL_LIFE_SCIENCES = "Medical & Life Sciences"
+    MANAGEMENT_MARKETING = "Management & Marketing"
+    HUMAN_RESOURCE = "Human Resource"
+    SEMICONDUCTOR_DIGITAL = "Semiconductor & Digital"
+    SUSTAINABLE_TECH = "Sustainable Tech & Energy"
+    CAMPUS_FAIRS = "Campus Fairs"
+    GENERAL_RECRUITMENT = "General Recruitment"
+    SPONSORSHIP_EMPLOYER_BRANDING = "Sponsorship & Employer Branding"
+    VIRTUAL_RECRUITMENT = "Virtual Recruitment"
+
+
 class RegistrationType(str, Enum):
     CANDIDATE = "CANDIDATE"
     EMPLOYER = "EMPLOYER"
@@ -33,7 +52,7 @@ class EventBase(BaseModel):
     track: str = Field(default="Tech & AI", json_schema_extra={"example": "Tech & AI"})
     year: Optional[str] = Field(default="2026", json_schema_extra={"example": "2026"})
     state: Optional[str] = Field(default="Kuala Lumpur", json_schema_extra={"example": "Kuala Lumpur"})
-    field: Optional[str] = Field(default="Tech & AI", json_schema_extra={"example": "Tech & AI"})
+    fields: Optional[List[str]] = Field(default_factory=list)
     location: str = Field(..., json_schema_extra={"example": "Sunway Pyramid Convention Centre"})
     hall: str = Field(default="Hall A & B", json_schema_extra={"example": "Hall A"})
     start_time: datetime
@@ -58,7 +77,7 @@ class EventUpdate(BaseModel):
     track: Optional[str] = None
     year: Optional[str] = None
     state: Optional[str] = None
-    field: Optional[str] = None
+    fields: Optional[List[str]] = None
     location: Optional[str] = None
     hall: Optional[str] = None
     start_time: Optional[datetime] = None
@@ -111,6 +130,8 @@ class ClashCheckRequest(BaseModel):
 
 class ClashCheckResult(BaseModel):
     has_clash: bool
+    is_hard_clash: bool = False
+    has_same_date_warning: bool = False
     conflicting_events: List[Event] = []
     message: str
     suggested_alternative_time: Optional[datetime] = None

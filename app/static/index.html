@@ -76,8 +76,8 @@
           <div style="flex: 1; min-width: 130px; max-width: 160px; text-align: left;">
             <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">WHEN</label>
             <div class="cf-combobox-wrapper" id="wrapperWhen">
-              <input type="text" id="whenInput" placeholder="All years" class="cf-combobox-input" onfocus="openCombobox('dropdownWhen')" oninput="filterComboboxOptions('dropdownWhen', this.value)" autocomplete="off" />
-              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownWhen')"></i>
+              <input type="text" id="whenInput" placeholder="All years" class="cf-combobox-input" onclick="openCombobox('dropdownWhen')" onfocus="openCombobox('dropdownWhen')" oninput="filterComboboxOptions('dropdownWhen', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownWhen', event)"></i>
               <div class="cf-combobox-dropdown" id="dropdownWhen">
                 <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', 'All years')">All years</div>
                 <div class="cf-option" onclick="selectComboboxOption('whenInput', 'dropdownWhen', '2026')">2026</div>
@@ -90,8 +90,8 @@
           <div style="flex: 1.2; min-width: 150px; max-width: 200px; text-align: left;">
             <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">STATE</label>
             <div class="cf-combobox-wrapper" id="wrapperState">
-              <input type="text" id="stateInput" placeholder="All states" class="cf-combobox-input" onfocus="openCombobox('dropdownState')" oninput="filterComboboxOptions('dropdownState', this.value)" autocomplete="off" />
-              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownState')"></i>
+              <input type="text" id="stateInput" placeholder="All states" class="cf-combobox-input" onclick="openCombobox('dropdownState')" onfocus="openCombobox('dropdownState')" oninput="filterComboboxOptions('dropdownState', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownState', event)"></i>
               <div class="cf-combobox-dropdown" id="dropdownState">
                 <!-- Dynamically populated -->
               </div>
@@ -102,8 +102,8 @@
           <div style="flex: 2.5; min-width: 240px; max-width: 380px; text-align: left;">
             <label style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6358; margin-bottom: 8px;">FIELD</label>
             <div class="cf-combobox-wrapper" id="wrapperField">
-              <input type="text" id="fieldInput" placeholder="All fields" class="cf-combobox-input" onfocus="openCombobox('dropdownField')" oninput="filterComboboxOptions('dropdownField', this.value)" autocomplete="off" />
-              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownField')"></i>
+              <input type="text" id="fieldInput" placeholder="All fields" class="cf-combobox-input" onclick="openCombobox('dropdownField')" onfocus="openCombobox('dropdownField')" oninput="filterComboboxOptions('dropdownField', this.value)" autocomplete="off" />
+              <i class="fa-solid fa-chevron-down cf-combobox-arrow" onclick="toggleCombobox('dropdownField', event)"></i>
               <div class="cf-combobox-dropdown" id="dropdownField">
                 <!-- Dynamically populated with official 50+ fields -->
               </div>

@@ -8,6 +8,7 @@ let calendarCurrentDate = new Date();
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
+  populateComboboxes();
   checkAuthAndInitialize();
   setupEventListeners();
   setupGoToTop();
@@ -89,6 +90,7 @@ function logoutAdmin() {
 }
 
 async function initApp() {
+  populateComboboxes();
   await refreshData();
 }
 
@@ -133,9 +135,9 @@ async function loadEvents() {
     if (!res.ok) throw new Error('Failed to load events');
     allEvents = await res.json();
     
-    // Set initial calendar date to first event's date if present
+    // Set initial calendar date to nearest active event month
     if (allEvents.length > 0) {
-      calendarCurrentDate = new Date(allEvents[0].start_time);
+      setNearestEventCalendarDate();
     }
 
     renderCurrentView();
@@ -146,20 +148,47 @@ async function loadEvents() {
 
 async function loadStats() {
   try {
-    const res = await fetch('/api/stats');
+    const periodSelect = document.getElementById('kpiPeriodSelect');
+    const period = periodSelect ? periodSelect.value : 'year';
+
+    const res = await fetch(`/api/stats?period=${period}`);
     if (!res.ok) return;
     const stats = await res.json();
+    
     document.getElementById('statTotal').innerText = stats.total_events || 0;
     document.getElementById('statActive').innerText = stats.active_events || 0;
-    document.getElementById('statCandidates').innerText = stats.total_candidate_registrations || 0;
-    document.getElementById('statBooths').innerText = stats.total_employer_booths_booked || 0;
+    document.getElementById('statCandidates').innerText = (stats.total_candidate_registrations || 0).toLocaleString();
+    document.getElementById('statBooths').innerText = (stats.total_employer_booths_booked || 0).toLocaleString();
     
+    // Update Candidate Target & Progress Bar
+    const candTarget = stats.candidate_target || 20000;
+    const candPct = stats.candidate_pct || 0;
+    const candTargetEl = document.getElementById('statCandTarget');
+    const candPctEl = document.getElementById('statCandPct');
+    const candBarEl = document.getElementById('statCandBar');
+    if (candTargetEl) candTargetEl.innerText = candTarget.toLocaleString();
+    if (candPctEl) candPctEl.innerText = `${candPct}% Goal`;
+    if (candBarEl) candBarEl.style.width = `${candPct}%`;
+
+    // Update Booth Target & Progress Bar
+    const boothTarget = stats.booth_target || 1000;
+    const boothPct = stats.booth_pct || 0;
+    const boothTargetEl = document.getElementById('statBoothTarget');
+    const boothPctEl = document.getElementById('statBoothPct');
+    const boothBarEl = document.getElementById('statBoothBar');
+    if (boothTargetEl) boothTargetEl.innerText = boothTarget.toLocaleString();
+    if (boothPctEl) boothPctEl.innerText = `${boothPct}% Goal`;
+    if (boothBarEl) boothBarEl.style.width = `${boothPct}%`;
+
+    // Update Clash Status
     const clashEl = document.getElementById('statClashes');
-    clashEl.innerText = stats.detected_schedule_clashes || 0;
-    if (stats.detected_schedule_clashes > 0) {
-      clashEl.className = 'stat-value warning';
-    } else {
-      clashEl.className = 'stat-value success';
+    if (clashEl) {
+      clashEl.innerText = stats.detected_schedule_clashes || 0;
+      if (stats.detected_schedule_clashes > 0) {
+        clashEl.className = 'stat-value warning';
+      } else {
+        clashEl.className = 'stat-value success';
+      }
     }
   } catch (err) {
     console.error('Failed to load stats', err);
@@ -187,38 +216,337 @@ function nextCalendarMonth() {
   renderCurrentView();
 }
 
+function setNearestEventCalendarDate() {
+  const activeEvents = allEvents.filter(e => e.status !== 'CANCELLED');
+  if (activeEvents.length > 0) {
+    const now = new Date();
+    const sorted = [...activeEvents].sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+    const future = sorted.find(e => new Date(e.start_time) >= now);
+    if (future) {
+      calendarCurrentDate = new Date(future.start_time);
+    } else {
+      calendarCurrentDate = new Date(sorted[sorted.length - 1].start_time);
+    }
+  } else {
+    calendarCurrentDate = new Date();
+  }
+}
+
 function todayCalendarMonth() {
-  calendarCurrentDate = new Date();
+  setNearestEventCalendarDate();
   renderCurrentView();
 }
 
-function filterEvents() {
-  return allEvents.filter(event => {
-    // By default when 'all' is selected, hide COMPLETED events unless the manager clicks the dedicated COMPLETED pill
-    let matchesStatus = false;
-    if (activeStatusFilter === 'all') {
-      matchesStatus = event.status !== 'COMPLETED';
+// State & Field Options for Searchable Comboboxes (Matching User Portal)
+const stateOptionsList = [
+  "All states", "Johor", "Klang Valley", "Kuala Lumpur", "Melacca", "Negeri Sembilan", 
+  "Pahang", "Penang", "Perak", "Sabah", "Sarawak", "Selangor", "Terengganu"
+];
+
+const fieldOptionsList = [
+  "All fields", "Accounting", "Accounting & Finance", "Agriculture", "American Education", 
+  "Animation", "Applied Innovation", "Applied Science", "Applied Sciences", "Arabic Studies", 
+  "Architecture", "Art & Design", "Arts", "Arts & Social Sciences", "Aviation", "Banking", 
+  "Biosciences", "Biotechnology", "Build Environment & Architecture", "Built Environment", 
+  "Business", "Business & Economics", "Business Administration", "Business and Finance", 
+  "Chinese Studies", "Communication", "Computer Management", "Computer Science", "Computing", 
+  "Counseling", "Culinary", "Data & Mathematics", "Dentistry", "Design", "Earth & Marine Science", 
+  "Economics", "Education", "Engineering", "Engineering & Tech", "ESG & Sustainability", 
+  "Environment", "Fashion", "Film and Television", "Finance", "Finance & Business", "Food Science", 
+  "Games and Animation", "Graduate Choice", "Health Sciences", "Health & Lifesciences", "Hospitality", 
+  "Hospitality & Tourism Management", "Human Resource", "Humanities", "Information Technology", 
+  "Insurance", "Interior Design", "Law", "Management & Marketing", "Maritime Studies", 
+  "Mass Communication", "Medical & Life Sciences", "Medicine", "Multimedia", "Nursing", 
+  "Pharmacy", "Psychology", "Science & Technology", "Semiconductor", "Social Sciences", 
+  "Tech & AI", "Technology Management", "Tourism & Hospitality"
+];
+
+function populateComboboxes() {
+  const dropdownState = document.getElementById('dropdownState');
+  if (dropdownState) {
+    dropdownState.innerHTML = stateOptionsList.map(opt => `
+      <div class="cf-option" onclick="selectComboboxOption('stateInput', 'dropdownState', '${opt}')">${opt}</div>
+    `).join('');
+  }
+
+  const dropdownField = document.getElementById('dropdownField');
+  if (dropdownField) {
+    dropdownField.innerHTML = fieldOptionsList.map(opt => `
+      <div class="cf-option" onclick="selectComboboxOption('fieldInput', 'dropdownField', '${opt}')">${opt}</div>
+    `).join('');
+  }
+}
+populateComboboxes();
+
+let currentSelectedFields = [];
+
+function focusFieldInput() {
+  const input = document.getElementById('tagInputField');
+  if (input) input.focus();
+}
+
+function renderFieldChips() {
+  const wrapper = document.getElementById('chipsWrapper');
+  if (wrapper) {
+    wrapper.innerHTML = currentSelectedFields.map(field => `
+      <span class="field-chip">
+        ${field}
+        <i class="fa-solid fa-xmark chip-remove" onclick="removeFieldTag('${field.replace(/'/g, "\\'")}')" title="Remove ${field}"></i>
+      </span>
+    `).join('');
+  }
+
+  renderFieldsPickerDropdown();
+}
+
+function renderFieldsPickerDropdown(filterTerm = '') {
+  const dropdown = document.getElementById('fieldsPickerDropdown');
+  if (!dropdown) return;
+
+  const term = (filterTerm || '').trim().toLowerCase();
+  const available = fieldOptionsList.filter(f => f !== 'All fields');
+  const filtered = available.filter(f => f.toLowerCase().includes(term));
+
+  dropdown.innerHTML = filtered.map(field => {
+    const isSelected = currentSelectedFields.includes(field);
+    return `
+      <div class="fields-picker-item ${isSelected ? 'selected' : ''}" onclick="toggleFieldTag('${field.replace(/'/g, "\\'")}')">
+        <span>${field}</span>
+        ${isSelected ? '<i class="fa-solid fa-check" style="color: #27ae60;"></i>' : '<i class="fa-solid fa-plus" style="color: #b8860b; opacity: 0.6;"></i>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleFieldTag(field) {
+  if (currentSelectedFields.includes(field)) {
+    removeFieldTag(field);
+  } else {
+    addFieldTag(field);
+  }
+}
+
+function addFieldTag(field) {
+  const trimmed = field.trim();
+  if (!trimmed) return;
+  if (!currentSelectedFields.includes(trimmed)) {
+    currentSelectedFields.push(trimmed);
+  }
+  const input = document.getElementById('tagInputField');
+  if (input) input.value = '';
+  renderFieldChips();
+}
+
+function removeFieldTag(field) {
+  currentSelectedFields = currentSelectedFields.filter(f => f !== field);
+  renderFieldChips();
+}
+
+function handleTagInputKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value;
+    if (val.trim()) {
+      addFieldTag(val);
+    }
+  } else if (e.key === 'Backspace' && e.target.value === '') {
+    if (currentSelectedFields.length > 0) {
+      currentSelectedFields.pop();
+      renderFieldChips();
+    }
+  }
+}
+
+function filterFieldsPickerOptions(val) {
+  renderFieldsPickerDropdown(val);
+}
+
+function openCombobox(dropdownId) {
+  document.querySelectorAll('.cf-combobox-dropdown').forEach(d => {
+    if (d.id !== dropdownId) d.classList.remove('open');
+  });
+
+  const dropdown = document.getElementById(dropdownId);
+  if (dropdown) {
+    dropdown.classList.add('open');
+    const wrapper = dropdown.closest('.cf-combobox-wrapper');
+    if (wrapper) {
+      document.querySelectorAll('.cf-combobox-wrapper').forEach(w => w.style.zIndex = '1');
+      wrapper.style.zIndex = '999';
+    }
+  }
+}
+
+function toggleCombobox(dropdownId, e) {
+  if (e) {
+    e.stopPropagation();
+  }
+  const dropdown = document.getElementById(dropdownId);
+  if (dropdown) {
+    if (dropdown.classList.contains('open')) {
+      dropdown.classList.remove('open');
     } else {
-      matchesStatus = event.status === activeStatusFilter;
+      openCombobox(dropdownId);
+    }
+  }
+}
+
+function selectComboboxOption(inputId, dropdownId, val) {
+  const input = document.getElementById(inputId);
+  if (input) {
+    if (val === 'All states' || val === 'All fields' || val === 'All years') {
+      input.value = '';
+    } else {
+      input.value = val;
+    }
+    input.placeholder = val;
+  }
+  const dropdown = document.getElementById(dropdownId);
+  if (dropdown) {
+    dropdown.classList.remove('open');
+  }
+  renderCurrentView();
+}
+
+function filterComboboxOptions(dropdownId, searchVal) {
+  openCombobox(dropdownId);
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+
+  const options = dropdown.querySelectorAll('.cf-option');
+  const term = searchVal.trim().toLowerCase();
+
+  options.forEach(opt => {
+    const txt = opt.textContent.toLowerCase();
+    if (txt.includes(term)) {
+      opt.style.display = 'block';
+    } else {
+      opt.style.display = 'none';
+    }
+  });
+
+  renderCurrentView();
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.cf-combobox-wrapper')) {
+    document.querySelectorAll('.cf-combobox-dropdown').forEach(d => d.classList.remove('open'));
+  }
+});
+
+function filterEvents() {
+  const whenVal = document.getElementById('whenInput')?.value.trim().toLowerCase() || '';
+  const stateVal = document.getElementById('stateInput')?.value.trim().toLowerCase() || '';
+  const fieldVal = document.getElementById('fieldInput')?.value.trim().toLowerCase() || '';
+  const statusVal = document.getElementById('statusInput')?.value.trim().toUpperCase() || '';
+  const searchInput = document.getElementById('searchInput')?.value.trim().toLowerCase() || '';
+
+  return allEvents.filter(evt => {
+    // 1. Year filter
+    const evtYear = (evt.year || (evt.start_time ? new Date(evt.start_time).getFullYear().toString() : '')).toLowerCase();
+    const matchesYear = !whenVal || (whenVal === 'all years') || evtYear.includes(whenVal);
+
+    // 2. State filter
+    const evtState = (evt.state || '').toLowerCase();
+    const evtLocation = (evt.location || '').toLowerCase();
+    const matchesState = !stateVal || (stateVal === 'all states') || 
+      evtState.includes(stateVal) || 
+      evtLocation.includes(stateVal);
+
+    // 3. Field filter
+    const evtField = (evt.track || evt.field || '').toLowerCase();
+    const evtFields = (evt.fields || []).map(f => f.toLowerCase());
+    const matchesField = !fieldVal || (fieldVal === 'all fields') || 
+      evtField.includes(fieldVal) ||
+      evtFields.some(f => f.includes(fieldVal));
+
+    // 4. Status filter
+    let matchesStatus = true;
+    if (statusVal === 'ALL STATUSES' || statusVal === 'ALL') {
+      matchesStatus = true; // Shows ALL statuses including COMPLETED and CANCELLED
+    } else if (!statusVal || statusVal.includes('ACTIVE / DRAFT') || statusVal.includes('ACTIVE/DRAFT')) {
+      // Default view: show ACTIVE, DRAFT, FULLY_BOOKED
+      matchesStatus = ['ACTIVE', 'DRAFT', 'FULLY_BOOKED'].includes(evt.status.toUpperCase());
+    } else {
+      matchesStatus = (evt.status.toUpperCase() === statusVal);
     }
 
-    const matchesSearch = !searchQuery || (
-      event.title.toLowerCase().includes(searchQuery) ||
-      event.description.toLowerCase().includes(searchQuery) ||
-      event.location.toLowerCase().includes(searchQuery)
+    // 5. Keyword search filter
+    const matchesSearch = !searchInput || (
+      evt.title.toLowerCase().includes(searchInput) ||
+      evt.description.toLowerCase().includes(searchInput) ||
+      evt.location.toLowerCase().includes(searchInput) ||
+      (evt.hall && evt.hall.toLowerCase().includes(searchInput)) ||
+      (evt.track && evt.track.toLowerCase().includes(searchInput))
     );
-    return matchesStatus && matchesSearch;
+
+    return matchesYear && matchesState && matchesField && matchesStatus && matchesSearch;
   });
 }
 
+function resetAdminFilters() {
+  const whenIn = document.getElementById('whenInput');
+  const stateIn = document.getElementById('stateInput');
+  const fieldIn = document.getElementById('fieldInput');
+  const statusIn = document.getElementById('statusInput');
+  const searchIn = document.getElementById('searchInput');
+
+  if (whenIn) { whenIn.value = ''; whenIn.placeholder = 'All years'; }
+  if (stateIn) { stateIn.value = ''; stateIn.placeholder = 'All states'; }
+  if (fieldIn) { fieldIn.value = ''; fieldIn.placeholder = 'All fields'; }
+  if (statusIn) { statusIn.value = ''; statusIn.placeholder = 'Active / Draft / Full'; }
+  if (searchIn) searchIn.value = '';
+
+  renderCurrentView();
+}
+
 function exportFilteredCSV() {
-  const searchInput = document.getElementById('searchInput');
-  const searchVal = searchInput ? searchInput.value.trim() : '';
-  let url = `/api/export/csv?status=${activeStatusFilter}`;
-  if (searchVal) {
-    url += `&search=${encodeURIComponent(searchVal)}`;
+  const events = filterEvents();
+  if (!events || events.length === 0) {
+    showToast('No matching events to export.', 'info');
+    return;
   }
-  window.location.href = url;
+
+  const headers = [
+    "Event ID", "Title", "Field / Track", "State", "Location", "Hall",
+    "Start Time", "End Time", "Status", "Registered Candidates",
+    "Candidate Capacity", "Booked Booths", "Booth Capacity"
+  ];
+
+  const escapeCsv = (str) => {
+    if (str === null || str === undefined) return '""';
+    const val = String(str).replace(/"/g, '""');
+    return `"${val}"`;
+  };
+
+  const rows = events.map(evt => [
+    escapeCsv(evt.id),
+    escapeCsv(evt.title),
+    escapeCsv(evt.track || evt.field || ''),
+    escapeCsv(evt.state || ''),
+    escapeCsv(evt.location || ''),
+    escapeCsv(evt.hall || ''),
+    escapeCsv(evt.start_time || ''),
+    escapeCsv(evt.end_time || ''),
+    escapeCsv(evt.status || ''),
+    escapeCsv(evt.registered_tickets || 0),
+    escapeCsv(evt.capacity_tickets || 0),
+    escapeCsv(evt.booked_booths || 0),
+    escapeCsv(evt.capacity_booths || 0)
+  ]);
+
+  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `talentbank_filtered_events_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast(`Exported ${events.length} filtered event${events.length === 1 ? '' : 's'} to CSV.`, 'success');
 }
 
 function renderCurrentView() {
@@ -226,6 +554,11 @@ function renderCurrentView() {
   const gridEl = document.getElementById('eventsGrid');
   const calEl = document.getElementById('calendarView');
   const timeEl = document.getElementById('timelineView');
+  const countEl = document.getElementById('adminFilteredCount');
+
+  if (countEl) {
+    countEl.innerText = `Showing ${filtered.length} event${filtered.length === 1 ? '' : 's'}`;
+  }
 
   gridEl.style.display = currentView === 'grid' ? 'grid' : 'none';
   calEl.style.display = currentView === 'calendar' ? 'block' : 'none';
@@ -304,16 +637,15 @@ function renderEventsGrid(events) {
 // Render Admin Dynamic Month Grid Calendar View
 function renderCalendarView(events) {
   const grid = document.getElementById('calendarGrid');
-  const monthTitle = document.getElementById('calendarMonthTitle');
   if (!grid) return;
 
   const year = calendarCurrentDate.getFullYear();
   const month = calendarCurrentDate.getMonth();
 
-  const monthNames = ["January", "February", "March", "April", "May", "June", 
-                      "July", "August", "September", "October", "November", "December"];
+  const monthTitle = document.getElementById('calendarMonthTitle');
   if (monthTitle) {
-    monthTitle.innerText = `${monthNames[month]} ${year}`;
+    const d = new Date(year, month, 1);
+    monthTitle.innerText = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   }
 
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -337,6 +669,8 @@ function renderCalendarView(events) {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const isToday = isCurrentMonth && today.getDate() === day;
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const holiday = typeof MALAYSIA_HOLIDAYS !== 'undefined' ? MALAYSIA_HOLIDAYS[dateStr] : null;
     
     const dayEvts = events.filter(e => {
       const ed = new Date(e.start_time);
@@ -345,10 +679,18 @@ function renderCalendarView(events) {
 
     const hasEvts = dayEvts.length > 0;
     html += `
-      <div class="calendar-day-cell ${isToday ? 'today' : ''} ${hasEvts ? 'has-events' : ''}">
-        <span class="calendar-day-num">${day} ${isToday ? '• TODAY' : ''}</span>
+      <div class="calendar-day-cell ${isToday ? 'today' : ''} ${hasEvts ? 'has-events' : ''} ${holiday ? 'has-holiday' : ''}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span class="calendar-day-num">${day} ${isToday ? '• TODAY' : ''}</span>
+          ${holiday ? `
+            <span class="holiday-pill" onclick="openHolidayModal('${dateStr}')" title="${holiday.name} (${holiday.category}) - Click for details" style="cursor: pointer;">
+              <i class="fa-solid fa-circle-info" style="color: #c0392b; font-size: 10px;"></i>
+              <span style="font-size: 10px; font-weight: 700; color: #b03a2e;">${holiday.icon} ${holiday.shortName || holiday.name}</span>
+            </span>
+          ` : ''}
+        </div>
         ${dayEvts.map(e => `
-          <div class="calendar-event-tag tag-${e.status}" onclick="openAdminDrawer('${e.id}')" title="Edit ${e.title} (${e.status})">
+          <div class="calendar-event-tag tag-${e.status}" onclick="openEventDetailModal('${e.id}')" title="Click to view details for ${e.title}">
             ${e.title}
           </div>
         `).join('')}
@@ -367,6 +709,21 @@ function renderCalendarView(events) {
   }
 
   grid.innerHTML = html;
+}
+
+function toggleTimelineMonth(headerEl) {
+  const block = headerEl.closest('.timeline-month-block');
+  if (!block) return;
+  
+  block.classList.toggle('collapsed');
+  const icon = headerEl.querySelector('.toggle-icon');
+  if (icon) {
+    if (block.classList.contains('collapsed')) {
+      icon.className = 'fa-solid fa-chevron-down toggle-icon';
+    } else {
+      icon.className = 'fa-solid fa-chevron-up toggle-icon';
+    }
+  }
 }
 
 // Render Admin Timeline View
@@ -393,12 +750,17 @@ function renderTimelineView(events) {
 
   const now = new Date();
   let html = '';
+  let monthIndex = 0;
+
   for (const [monthName, evtList] of Object.entries(groups)) {
+    const isCollapsed = monthIndex >= 3;
+    monthIndex++;
+
     html += `
-      <div class="timeline-month-block">
-        <div class="timeline-month-header">
+      <div class="timeline-month-block ${isCollapsed ? 'collapsed' : ''}">
+        <div class="timeline-month-header" onclick="toggleTimelineMonth(this)" style="cursor: pointer; user-select: none;">
           <h3 class="timeline-month-title">${monthName}</h3>
-          <span class="timeline-month-count">${evtList.length} ${evtList.length === 1 ? 'EVENT' : 'EVENTS'} ⌃</span>
+          <span class="timeline-month-count">${evtList.length} ${evtList.length === 1 ? 'EVENT' : 'EVENTS'} <i class="fa-solid ${isCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'} toggle-icon" style="font-size: 11px; margin-left: 4px;"></i></span>
         </div>
         <div class="timeline-events-list">
           ${evtList.map(evt => {
@@ -409,10 +771,12 @@ function renderTimelineView(events) {
             const diffTime = d - now;
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             let countdown = '';
-            if (diffDays > 0) {
-              countdown = `<span class="countdown-badge">🔴 Happening in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}</span>`;
+            if (diffDays > 0 && diffDays <= 7) {
+              countdown = `<span class="countdown-badge-urgent"><span class="red-glowing-dot"></span>Happening in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}</span>`;
+            } else if (diffDays > 7) {
+              countdown = `<span class="countdown-badge-gold">Happening in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}</span>`;
             } else if (diffDays === 0) {
-              countdown = `<span class="countdown-badge" style="color: var(--accent-green);">🟢 Happening Today!</span>`;
+              countdown = `<span class="countdown-badge-urgent" style="color: #10b981;"><span class="red-glowing-dot" style="background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);"></span>Happening Today!</span>`;
             }
 
             return `
@@ -429,12 +793,12 @@ function renderTimelineView(events) {
                     ${countdown}
                   </div>
                 </div>
-                <div class="timeline-actions">
-                  <button class="btn-gold-action" onclick="openAdminDrawer('${evt.id}')">
+                <div class="timeline-actions" style="display: flex; flex-direction: column; gap: 8px; min-width: 140px;">
+                  <button class="btn-gold-action" onclick="openAdminDrawer('${evt.id}')" style="justify-content: center;">
                     <i class="fa-solid fa-pen-to-square"></i> EDIT EVENT
                   </button>
-                  <button class="btn-navy-outline" onclick="deleteEvent('${evt.id}')" title="Delete Event" style="padding: 10px 16px;">
-                    <i class="fa-solid fa-trash" style="color: var(--red-accent);"></i>
+                  <button class="btn-navy-outline" onclick="deleteEvent('${evt.id}')" title="Delete Event" style="justify-content: center;">
+                    <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i> DELETE
                   </button>
                 </div>
               </div>
@@ -456,14 +820,23 @@ function openAdminDrawer(eventId = null) {
   const clashBox = document.getElementById('adminClashBox');
   clashBox.style.display = 'none';
 
+  populateComboboxes();
+
   if (eventId) {
     const evt = allEvents.find(e => e.id === eventId);
     if (evt) {
       titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Career Fair';
       document.getElementById('formEventId').value = evt.id;
       document.getElementById('formTitle').value = evt.title;
-      document.getElementById('formTrack').value = evt.track;
-      document.getElementById('formCategory').value = evt.category;
+      document.getElementById('formTrack').value = evt.track || evt.field || 'Tech & AI';
+      document.getElementById('formCategory').value = evt.category || 'Career Fair';
+      if (document.getElementById('formYear')) document.getElementById('formYear').value = evt.year || '2026';
+      if (document.getElementById('formState')) document.getElementById('formState').value = evt.state || 'Kuala Lumpur';
+      if (document.getElementById('formBannerUrl')) document.getElementById('formBannerUrl').value = evt.banner_url || '';
+      
+      currentSelectedFields = evt.fields ? [...evt.fields] : [];
+      renderFieldChips();
+
       document.getElementById('formLocation').value = evt.location;
       document.getElementById('formHall').value = evt.hall;
       document.getElementById('formStartTime').value = evt.start_time.substring(0, 16);
@@ -477,7 +850,11 @@ function openAdminDrawer(eventId = null) {
     titleEl.innerHTML = '<i class="fa-solid fa-plus"></i> Add New Career Fair';
     document.getElementById('adminForm').reset();
     document.getElementById('formEventId').value = '';
+    if (document.getElementById('formBannerUrl')) document.getElementById('formBannerUrl').value = '';
     
+    currentSelectedFields = [];
+    renderFieldChips();
+
     const d = new Date();
     d.setDate(d.getDate() + 30);
     d.setHours(10, 0, 0, 0);
@@ -490,12 +867,16 @@ function openAdminDrawer(eventId = null) {
 
   panel.classList.add('active');
   backdrop.classList.add('active');
+  auditClashLive();
 }
 
 function closeAdminDrawer() {
   document.getElementById('adminPanel').classList.remove('active');
   document.getElementById('adminBackdrop').classList.remove('active');
 }
+
+window.currentClashData = null;
+window.pendingSaveData = null;
 
 async function auditClashLive() {
   const location = document.getElementById('formLocation').value;
@@ -507,6 +888,9 @@ async function auditClashLive() {
 
   if (!location || !hall || !startVal || !endVal) return;
 
+  const startTimeStr = startVal.length === 16 ? startVal + ':00' : startVal;
+  const endTimeStr = endVal.length === 16 ? endVal + ':00' : endVal;
+
   try {
     const res = await fetch('/api/events/check-clash', {
       method: 'POST',
@@ -515,13 +899,24 @@ async function auditClashLive() {
         event_id: eventId || null,
         location: location,
         hall: hall,
-        start_time: new Date(startVal).toISOString(),
-        end_time: new Date(endVal).toISOString()
+        start_time: startTimeStr,
+        end_time: endTimeStr
       })
     });
     const data = await res.json();
-    if (data.has_clash) {
+    window.currentClashData = data;
+
+    if (data.has_clash || data.has_same_date_warning) {
       clashBox.style.display = 'block';
+      if (data.is_hard_clash) {
+        clashBox.style.background = '#fff5f5';
+        clashBox.style.borderColor = '#fecaca';
+        clashBox.style.color = '#991b1b';
+      } else {
+        clashBox.style.background = '#fffbeb';
+        clashBox.style.borderColor = '#fde68a';
+        clashBox.style.color = '#92400e';
+      }
       document.getElementById('adminClashMessage').innerText = data.message;
     } else {
       clashBox.style.display = 'none';
@@ -531,32 +926,149 @@ async function auditClashLive() {
   }
 }
 
-async function handleAdminFormSubmit(e) {
-  e.preventDefault();
-  const eventId = document.getElementById('formEventId').value;
-  
-  const payload = {
-    title: document.getElementById('formTitle').value,
-    track: document.getElementById('formTrack').value,
-    category: document.getElementById('formCategory').value,
-    location: document.getElementById('formLocation').value,
-    hall: document.getElementById('formHall').value,
-    start_time: new Date(document.getElementById('formStartTime').value).toISOString(),
-    end_time: new Date(document.getElementById('formEndTime').value).toISOString(),
-    capacity_booths: parseInt(document.getElementById('formCapBooths').value),
-    capacity_tickets: parseInt(document.getElementById('formCapTickets').value),
-    status: document.getElementById('formStatus').value,
-    description: document.getElementById('formDesc').value
-  };
+function openSaveConflictModal(msg) {
+  const msgEl = document.getElementById('saveConflictMessage');
+  if (msgEl) msgEl.innerText = msg;
+  const backdrop = document.getElementById('saveConflictBackdrop');
+  if (!backdrop) return;
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+}
+
+function closeSaveConflictModal() {
+  const backdrop = document.getElementById('saveConflictBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+  }, 250);
+}
+
+async function openDetectedClashesModal() {
+  const backdrop = document.getElementById('detectedClashesBackdrop');
+  if (!backdrop) return;
+
+  const container = document.getElementById('detectedClashesList');
+  container.innerHTML = '<div style="text-align: center; color: #888; padding: 30px 0;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 24px;"></i><br><br>Loading clashes & schedule risks...</div>';
+
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+
+  const periodSelect = document.getElementById('kpiPeriodSelect');
+  const period = periodSelect ? periodSelect.value : 'year';
 
   try {
-    let url = '/api/events';
-    let method = 'POST';
-    if (eventId) {
-      url = `/api/events/${eventId}`;
-      method = 'PUT';
-    }
+    const res = await fetch(`/api/clashes?period=${period}`);
+    const data = await res.json();
+    renderDetectedClashesList(data);
+  } catch (err) {
+    container.innerHTML = `<div style="color: #dc2626; text-align: center; padding: 20px;">Failed to load clashes: ${err.message}</div>`;
+  }
+}
 
+function closeDetectedClashesModal() {
+  const backdrop = document.getElementById('detectedClashesBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+  }, 250);
+}
+
+function renderDetectedClashesList(data) {
+  const container = document.getElementById('detectedClashesList');
+  if (!data || !data.clashes || data.clashes.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px 20px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;">
+        <i class="fa-solid fa-circle-check" style="font-size: 38px; color: #16a34a; margin-bottom: 10px; display: block;"></i>
+        <strong style="font-size: 16px; color: #15803d;">No Schedule Clashes or Date Risks Detected!</strong>
+        <p style="font-size: 13px; color: #4b5563; margin-top: 4px; margin-bottom: 0;">All scheduled events have clear venue allocations and single-event dates.</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  data.clashes.forEach((item) => {
+    const isHard = item.type === 'HARD_VENUE_CLASH';
+    const bg = isHard ? '#fff5f5' : '#fffbeb';
+    const border = isHard ? '#fecaca' : '#fde68a';
+    const badgeBg = isHard ? '#dc2626' : '#b8860b';
+    const badgeText = isHard ? '🚨 HARD VENUE CLASH' : '⚠️ SAME-DATE OVERLAP';
+
+    html += `
+      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 12px; padding: 16px; transition: all 0.2s ease;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <span style="background: ${badgeBg}; color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em;">
+            ${badgeText}
+          </span>
+          <span style="font-size: 13px; font-weight: 800; color: #0a1f44;">
+            <i class="fa-regular fa-calendar-days" style="margin-right: 5px; color: #b8860b;"></i> ${item.date}
+          </span>
+        </div>
+
+        <p style="font-size: 13px; font-weight: 600; color: #1e293b; margin: 0 0 12px 0;">
+          ${item.description}
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+    `;
+
+    item.events.forEach(ev => {
+      const statusColor = ev.status === 'ACTIVE' ? '#16a34a' : ev.status === 'DRAFT' ? '#d97706' : '#2563eb';
+      html += `
+          <div style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <strong style="font-size: 13.5px; color: #0a1f44; display: block;">${ev.title}</strong>
+              <span style="font-size: 12px; color: #64748b;">
+                <i class="fa-solid fa-location-dot" style="margin-right: 4px; color: #dc2626;"></i> ${ev.location} (${ev.hall})
+              </span>
+            </div>
+            <div style="text-align: right; min-width: 140px;">
+              <span style="font-size: 11.5px; font-weight: 700; color: #475569; display: block;">
+                <i class="fa-regular fa-clock" style="margin-right: 3px;"></i> ${ev.time}
+              </span>
+              <span style="font-size: 10px; font-weight: 800; color: ${statusColor}; text-transform: uppercase;">
+                ${ev.status}
+              </span>
+            </div>
+          </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+async function executeActualSaveEvent() {
+  closeSaveConflictModal();
+  if (!window.pendingSaveData) return;
+
+  const { url, method, payload } = window.pendingSaveData;
+  window.pendingSaveData = null;
+
+  try {
     const res = await fetch(url, {
       method: method,
       headers: { 'Content-Type': 'application/json' },
@@ -572,16 +1084,166 @@ async function handleAdminFormSubmit(e) {
   }
 }
 
-async function deleteEvent(eventId) {
-  if (!confirm('Are you sure you want to delete this event?')) return;
-  try {
-    const res = await fetch(`/api/events/${eventId}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Failed to delete event');
-    showToast('Event deleted successfully', 'success');
-    await refreshData();
-  } catch (err) {
-    showToast('Delete error: ' + err.message, 'error');
+async function handleAdminFormSubmit(e) {
+  e.preventDefault();
+  const eventId = document.getElementById('formEventId').value;
+
+  const startVal = document.getElementById('formStartTime').value;
+  const endVal = document.getElementById('formEndTime').value;
+  const startTimeStr = startVal.length === 16 ? startVal + ':00' : startVal;
+  const endTimeStr = endVal.length === 16 ? endVal + ':00' : endVal;
+  
+  const payload = {
+    title: document.getElementById('formTitle').value,
+    track: document.getElementById('formTrack').value,
+    fields: currentSelectedFields.length > 0 ? currentSelectedFields : [document.getElementById('formTrack').value],
+    category: document.getElementById('formCategory').value,
+    year: document.getElementById('formYear') ? document.getElementById('formYear').value : '2026',
+    state: document.getElementById('formState') ? document.getElementById('formState').value : 'Kuala Lumpur',
+    banner_url: document.getElementById('formBannerUrl') ? document.getElementById('formBannerUrl').value : null,
+    location: document.getElementById('formLocation').value,
+    hall: document.getElementById('formHall').value,
+    start_time: startTimeStr,
+    end_time: endTimeStr,
+    capacity_booths: parseInt(document.getElementById('formCapBooths').value),
+    capacity_tickets: parseInt(document.getElementById('formCapTickets').value),
+    status: document.getElementById('formStatus').value,
+    description: document.getElementById('formDesc').value
+  };
+
+  let url = '/api/events';
+  let method = 'POST';
+  if (eventId) {
+    url = `/api/events/${eventId}`;
+    method = 'PUT';
   }
+
+  window.pendingSaveData = { url, method, payload };
+
+  // If a clash or same-date warning is active, pop confirmation dialog first!
+  if (window.currentClashData && (window.currentClashData.has_clash || window.currentClashData.has_same_date_warning)) {
+    openSaveConflictModal(window.currentClashData.message);
+    return;
+  }
+
+  // Otherwise, save immediately!
+  await executeActualSaveEvent();
+}
+
+let pendingDeleteTimer = null;
+let pendingDeleteEvent = null;
+
+function deleteEvent(eventId) {
+  const evt = allEvents.find(e => e.id === eventId);
+  if (!evt) return;
+
+  document.getElementById('deleteConfirmTitle').innerText = `"${evt.title}"`;
+  document.getElementById('deleteConfirmWarningText').innerText = 
+    `This event currently has ${evt.booked_booths} employer booths and ${evt.registered_tickets} registered candidate tickets allocated.`;
+  
+  window.targetDeleteId = eventId;
+
+  const backdrop = document.getElementById('deleteConfirmBackdrop');
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+}
+
+function closeDeleteConfirmModal() {
+  const backdrop = document.getElementById('deleteConfirmBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+    window.targetDeleteId = null;
+  }, 250);
+}
+
+async function confirmDeleteEventExecution() {
+  const eventId = window.targetDeleteId;
+  closeDeleteConfirmModal();
+  if (!eventId) return;
+
+  if (pendingDeleteTimer && pendingDeleteEvent) {
+    await commitPendingDelete(pendingDeleteEvent.id);
+  }
+
+  const evtIndex = allEvents.findIndex(e => e.id === eventId);
+  if (evtIndex === -1) return;
+
+  const deletedEvt = allEvents[evtIndex];
+  pendingDeleteEvent = deletedEvt;
+
+  allEvents.splice(evtIndex, 1);
+  renderCurrentView();
+
+  showUndoToast(`🗑️ "${deletedEvt.title}" moved to Trash.`, 8000);
+
+  pendingDeleteTimer = setTimeout(async () => {
+    if (pendingDeleteEvent && pendingDeleteEvent.id === eventId) {
+      await commitPendingDelete(eventId);
+    }
+  }, 8000);
+}
+
+async function commitPendingDelete(eventId) {
+  try {
+    await fetch(`/api/events/${eventId}`, { method: 'DELETE' });
+  } catch (err) {
+    console.error('Delete event error:', err);
+  } finally {
+    if (pendingDeleteEvent && pendingDeleteEvent.id === eventId) {
+      pendingDeleteEvent = null;
+      pendingDeleteTimer = null;
+    }
+  }
+}
+
+function undoDeleteEvent() {
+  if (!pendingDeleteEvent) return;
+
+  if (pendingDeleteTimer) {
+    clearTimeout(pendingDeleteTimer);
+    pendingDeleteTimer = null;
+  }
+
+  const restoredTitle = pendingDeleteEvent.title;
+  allEvents.unshift(pendingDeleteEvent);
+  pendingDeleteEvent = null;
+
+  renderCurrentView();
+  showToast(`✅ Restored "${restoredTitle}" successfully!`, 'success');
+}
+
+function showUndoToast(msg, durationMs = 8000) {
+  const toastContainer = document.getElementById('toastContainer');
+  if (!toastContainer) return;
+
+  toastContainer.innerHTML = `
+    <div class="toast toast-undo" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #0a1f44; color: #ffffff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid rgba(201, 166, 107, 0.4); animation: slideUp 0.3s ease;">
+      <div style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+        <span>${msg}</span>
+      </div>
+      <button onclick="undoDeleteEvent()" style="padding: 6px 14px; background: #b8860b; color: #ffffff; border: none; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
+        <i class="fa-solid fa-rotate-left"></i> UNDO
+      </button>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const toast = toastContainer.querySelector('.toast-undo');
+    if (toast && pendingDeleteEvent) {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }
+  }, durationMs);
 }
 
 // AI Drawer Handlers
@@ -593,6 +1255,14 @@ function openAIDrawer() {
 function closeAIDrawer() {
   document.getElementById('aiPanel').classList.remove('active');
   document.getElementById('aiBackdrop').classList.remove('active');
+}
+
+function setAIPrompt(promptText) {
+  const input = document.getElementById('aiPrompt');
+  if (input) {
+    input.value = promptText;
+    input.focus();
+  }
 }
 
 async function handleAISubmit(e) {
@@ -648,4 +1318,209 @@ function showToast(msg, type = 'info') {
 
 function escapeHtml(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Official Malaysia Public Holidays Dictionary (2026 & 2027)
+const MALAYSIA_HOLIDAYS = {
+  // 2026
+  "2026-01-01": { name: "New Year's Day", shortName: "New Year", category: "National Public Holiday", icon: "🎉" },
+  "2026-01-14": { name: "YDB N. Sembilan's Birthday", shortName: "State Holiday", category: "State Holiday", icon: "👑" },
+  "2026-01-25": { name: "Thaipusam", shortName: "Thaipusam", category: "Public Holiday (Selangor, KL, Penang, Perak)", icon: "🛕" },
+  "2026-02-01": { name: "Federal Territory Day", shortName: "FT Day", category: "Public Holiday (KL, Putrajaya, Labuan)", icon: "🏛️" },
+  "2026-02-17": { name: "Chinese New Year (Day 1)", shortName: "CNY Day 1", category: "National Public Holiday", icon: "🧧" },
+  "2026-02-18": { name: "Chinese New Year (Day 2)", shortName: "CNY Day 2", category: "National Public Holiday", icon: "🧧" },
+  "2026-03-20": { name: "Hari Raya Aidilfitri (Day 1)", shortName: "Raya Day 1", category: "National Public Holiday", icon: "🌙" },
+  "2026-03-21": { name: "Hari Raya Aidilfitri (Day 2)", shortName: "Raya Day 2", category: "National Public Holiday", icon: "🌙" },
+  "2026-05-01": { name: "Labour Day", shortName: "Labour Day", category: "National Public Holiday", icon: "🛠️" },
+  "2026-05-27": { name: "Hari Raya Haji (Aidiladha)", shortName: "Raya Haji", category: "National Public Holiday", icon: "🕋" },
+  "2026-05-31": { name: "Wesak Day", shortName: "Wesak Day", category: "National Public Holiday", icon: "🪷" },
+  "2026-06-01": { name: "Agong's Birthday", shortName: "Agong's Bday", category: "National Public Holiday", icon: "👑" },
+  "2026-06-16": { name: "Awal Muharram", shortName: "Awal Muharram", category: "National Public Holiday", icon: "🕌" },
+  "2026-08-25": { name: "Maulidur Rasul", shortName: "Maulidur Rasul", category: "National Public Holiday", icon: "🕌" },
+  "2026-08-31": { name: "Malaysia National Day (Hari Merdeka)", shortName: "Merdeka Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2026-09-16": { name: "Malaysia Day (Hari Malaysia)", shortName: "Malaysia Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2026-11-08": { name: "Deepavali", shortName: "Deepavali", category: "National Public Holiday", icon: "🪔" },
+  "2026-12-25": { name: "Christmas Day", shortName: "Christmas", category: "National Public Holiday", icon: "🎄" },
+
+  // 2027
+  "2027-01-01": { name: "New Year's Day", shortName: "New Year", category: "National Public Holiday", icon: "🎉" },
+  "2027-02-06": { name: "Chinese New Year (Day 1)", shortName: "CNY Day 1", category: "National Public Holiday", icon: "🧧" },
+  "2027-02-07": { name: "Chinese New Year (Day 2)", shortName: "CNY Day 2", category: "National Public Holiday", icon: "🧧" },
+  "2027-03-09": { name: "Hari Raya Aidilfitri (Day 1)", shortName: "Raya Day 1", category: "National Public Holiday", icon: "🌙" },
+  "2027-03-10": { name: "Hari Raya Aidilfitri (Day 2)", shortName: "Raya Day 2", category: "National Public Holiday", icon: "🌙" },
+  "2027-05-01": { name: "Labour Day", shortName: "Labour Day", category: "National Public Holiday", icon: "🛠️" },
+  "2027-05-16": { name: "Hari Raya Haji", shortName: "Raya Haji", category: "National Public Holiday", icon: "🕋" },
+  "2027-05-20": { name: "Wesak Day", shortName: "Wesak Day", category: "National Public Holiday", icon: "🪷" },
+  "2027-06-07": { name: "Agong's Birthday", shortName: "Agong's Bday", category: "National Public Holiday", icon: "👑" },
+  "2027-08-31": { name: "Malaysia National Day (Hari Merdeka)", shortName: "Merdeka Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2027-09-16": { name: "Malaysia Day (Hari Malaysia)", shortName: "Malaysia Day", category: "National Public Holiday", icon: "🇲🇾" },
+  "2027-10-28": { name: "Deepavali", shortName: "Deepavali", category: "National Public Holiday", icon: "🪔" },
+  "2027-12-25": { name: "Christmas Day", shortName: "Christmas", category: "National Public Holiday", icon: "🎄" }
+};
+
+function openEventDetailModal(eventId) {
+  const evt = allEvents.find(e => e.id === eventId);
+  if (!evt) return;
+
+  const backdrop = document.getElementById('eventDetailBackdrop');
+  const contentEl = document.getElementById('eventDetailCardContent');
+  if (!backdrop || !contentEl) return;
+
+  const startDate = new Date(evt.start_time);
+  const dateStr = startDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const timeStr = startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+  const bannerImg = evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80';
+  const candPct = evt.capacity_tickets > 0 ? Math.min(100, Math.round((evt.registered_tickets / evt.capacity_tickets) * 100)) : 0;
+  const boothPct = evt.capacity_booths > 0 ? Math.min(100, Math.round((evt.booked_booths / evt.capacity_booths) * 100)) : 0;
+
+  contentEl.innerHTML = `
+    <div style="width: 100%; height: 210px; overflow: hidden; position: relative;">
+      <img src="${bannerImg}" alt="${evt.title}" style="width: 100%; height: 100%; object-fit: cover;">
+      <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,31,68,0.85) 0%, transparent 60%);"></div>
+      
+      <span class="status-badge status-${evt.status}" style="position: absolute; bottom: 14px; left: 16px; font-size: 11px; padding: 5px 12px; border-radius: 20px; font-weight: 800; letter-spacing: 0.05em; backdrop-filter: blur(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+        ${evt.status}
+      </span>
+
+      ${evt.state ? `
+        <span style="position: absolute; bottom: 14px; right: 16px; font-size: 11px; padding: 5px 12px; border-radius: 20px; font-weight: 800; background: rgba(255, 255, 255, 0.9); color: #0a1f44; backdrop-filter: blur(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+          📍 ${evt.state}
+        </span>
+      ` : ''}
+    </div>
+
+    <div style="padding: 24px; text-align: left;">
+      <div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; color: #b8860b; text-transform: uppercase; margin-bottom: 6px;">
+        ${evt.track || 'Career Fair'} • ${evt.category || 'Event'}
+      </div>
+      
+      <h3 style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #0a1f44; margin-bottom: 10px; line-height: 1.3;">
+        ${evt.title}
+      </h3>
+      
+      <p style="font-size: 13.5px; color: #4b5563; line-height: 1.55; margin-bottom: 20px;">
+        ${evt.description || 'Join us for this premier networking and career expo event.'}
+      </p>
+
+      <!-- Venue & Schedule Card Box -->
+      <div style="background: #fdfbf7; border: 1px solid #e2dac7; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;">
+        <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #1e293b;">
+          <i class="fa-solid fa-location-dot" style="color: #dc2626; font-size: 15px; margin-top: 2px;"></i>
+          <div>
+            <strong style="color: #0a1f44;">${evt.location}</strong>
+            <div style="font-size: 12px; color: #64748b; margin-top: 1px;">${evt.hall || 'Main Hall'}</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #1e293b;">
+          <i class="fa-regular fa-clock" style="color: #b8860b; font-size: 15px;"></i>
+          <div>
+            <strong style="color: #0a1f44;">${dateStr}</strong>
+            <span style="font-size: 12px; color: #64748b; margin-left: 6px;">${timeStr}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Occupancy Progress Bars Box -->
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+        
+        <!-- Candidate Tickets Progress -->
+        <div style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px;">
+            <span style="font-weight: 700; color: #0a1f44; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-ticket" style="color: #6366f1;"></i> Candidate Tickets
+            </span>
+            <span style="font-weight: 800; color: #1e293b;">${evt.registered_tickets.toLocaleString()} <span style="font-weight: 500; color: #94a3b8;">/ ${evt.capacity_tickets.toLocaleString()}</span></span>
+          </div>
+          <div style="width: 100%; height: 7px; background: #e2e8f0; border-radius: 10px; overflow: hidden;">
+            <div style="width: ${candPct}%; height: 100%; background: linear-gradient(90deg, #6366f1, #4f46e5); border-radius: 10px; transition: width 0.4s ease;"></div>
+          </div>
+        </div>
+
+        <!-- Employer Booths Progress -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px;">
+            <span style="font-weight: 700; color: #0a1f44; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-store" style="color: #059669;"></i> Employer Booths
+            </span>
+            <span style="font-weight: 800; color: #1e293b;">${evt.booked_booths} <span style="font-weight: 500; color: #94a3b8;">/ ${evt.capacity_booths}</span></span>
+          </div>
+          <div style="width: 100%; height: 7px; background: #e2e8f0; border-radius: 10px; overflow: hidden;">
+            <div style="width: ${boothPct}%; height: 100%; background: linear-gradient(90deg, #10b981, #059669); border-radius: 10px; transition: width 0.4s ease;"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button class="btn-hdr-gold" onclick="closeEventDetailModal(); openAdminDrawer('${evt.id}');" style="flex: 1; height: 42px; background: #0a1f44; color: #ffffff; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(10, 31, 68, 0.2); transition: all 0.2s ease;">
+          <i class="fa-solid fa-pen-to-square"></i> EDIT SCHEDULE
+        </button>
+        <button class="btn-navy-outline" onclick="closeEventDetailModal(); deleteEvent('${evt.id}');" style="flex: 1; height: 42px; justify-content: center; border-radius: 10px;">
+          <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i> DELETE EVENT
+        </button>
+      </div>
+    </div>
+  `;
+
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+}
+
+function closeEventDetailModal() {
+  const backdrop = document.getElementById('eventDetailBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+  }, 250);
+}
+
+function openHolidayModal(dateStr) {
+  const holiday = MALAYSIA_HOLIDAYS[dateStr];
+  if (!holiday) return;
+
+  const dateObj = new Date(dateStr + 'T00:00:00');
+  const fmtDate = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  const iconEl = document.getElementById('holidayModalIcon');
+  const nameEl = document.getElementById('holidayModalName');
+  const dateEl = document.getElementById('holidayModalDate');
+  const catEl = document.getElementById('holidayModalCategory');
+
+  if (iconEl) iconEl.innerText = holiday.icon || '🇲🇾';
+  if (nameEl) nameEl.innerText = holiday.name;
+  if (dateEl) dateEl.innerText = fmtDate;
+  if (catEl) catEl.innerText = holiday.category;
+
+  const backdrop = document.getElementById('holidayDetailBackdrop');
+  if (!backdrop) return;
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+}
+
+function closeHolidayModal() {
+  const backdrop = document.getElementById('holidayDetailBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+  }, 250);
 }

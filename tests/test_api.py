@@ -78,3 +78,12 @@ def test_event_registration():
     assert "id" in res
     assert "ticket_id" in res
     assert res["ticket_id"].startswith("TB-2026-")
+
+
+def test_get_clashes_endpoint():
+    response = client.get("/api/clashes")
+    assert response.status_code == 200
+    data = response.json()
+    assert "count" in data
+    assert "clashes" in data
+    assert isinstance(data["clashes"], list)

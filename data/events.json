@@ -17,10 +17,9 @@
     "banner_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-10T09:00:00",
-    "updated_at": "2026-07-30T02:44:34.037181",
+    "updated_at": "2026-07-30T16:05:49.347765",
     "year": "2026",
     "state": "Selangor",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -47,10 +46,9 @@
     "banner_url": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-12T09:00:00",
-    "updated_at": "2026-07-30T02:44:34.039750",
+    "updated_at": "2026-07-30T16:05:49.349102",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -80,7 +78,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -110,7 +107,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Johor",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -140,7 +136,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Johor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -170,7 +165,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -200,7 +194,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -230,7 +223,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Selangor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -260,7 +252,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Selangor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -290,7 +281,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Sabah",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -320,7 +310,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Sarawak",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -350,7 +339,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -380,7 +368,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Health & Lifesciences",
     "fields": [
       "Health & Lifesciences",
       "Biotechnology",
@@ -410,7 +397,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -440,7 +426,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -470,7 +455,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Virtual / Online",
-    "field": "Graduate Choice",
     "fields": [
       "Graduate Choice",
       "Business & Economics",
@@ -500,7 +484,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Health & Lifesciences",
     "fields": [
       "Health & Lifesciences",
       "Biotechnology",
@@ -530,7 +513,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Selangor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -548,8 +530,8 @@
     "location": "Central Market Art Space Kuala Lumpur",
     "hall": "Main Gallery",
     "start_time": "2026-08-05T10:00:00",
-    "end_time": "2026-08-05T18:00:00",
-    "capacity_booths": 25,
+    "end_time": "2026-08-05T16:00:00",
+    "capacity_booths": 30,
     "capacity_tickets": 500,
     "booked_booths": 19,
     "registered_tickets": 380,
@@ -557,16 +539,16 @@
     "banner_url": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80",
     "featured": false,
     "created_at": "2026-03-20T09:00:00",
-    "updated_at": "2026-07-29T23:22:36.587851",
+    "updated_at": "2026-07-30T11:57:35.650081",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Creative & Digital Media",
     "fields": [
       "Creative & Digital Media",
       "Art & Design",
       "Animation",
       "Media & Communication",
-      "Multimedia"
+      "Multimedia",
+      "Architecture"
     ]
   },
   {
@@ -590,7 +572,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Melaka",
-    "field": "Graduate Choice",
     "fields": [
       "Graduate Choice",
       "Business & Economics",
@@ -620,7 +601,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -650,7 +630,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -680,7 +659,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Penang",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -710,7 +688,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -740,7 +717,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -770,7 +746,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Johor",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -800,7 +775,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -830,7 +804,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -860,7 +833,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -890,7 +862,6 @@
     "updated_at": "2026-07-29T10:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -906,9 +877,9 @@
     "category": "Career Fair",
     "track": "Graduate Choice",
     "location": "Sunway Pyramid Convention Centre",
-    "hall": "Hall 3",
-    "start_time": "2026-01-15T10:00:00",
-    "end_time": "2026-01-15T17:00:00",
+    "hall": "Hall 2",
+    "start_time": "2026-01-15T02:00:00",
+    "end_time": "2026-01-15T08:00:00",
     "capacity_booths": 30,
     "capacity_tickets": 600,
     "booked_booths": 30,
@@ -917,10 +888,9 @@
     "banner_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80",
     "featured": true,
     "created_at": "2026-01-02T09:00:00",
-    "updated_at": "2026-07-30T02:44:34.032680",
+    "updated_at": "2026-07-30T16:05:49.339244",
     "year": "2026",
     "state": "Selangor",
-    "field": "Accounting & Finance",
     "fields": [
       "Accounting & Finance",
       "Banking",
@@ -950,37 +920,6 @@
     "updated_at": "2026-01-23T09:00:00",
     "year": "2026",
     "state": "Kuala Lumpur",
-    "field": "Computer Science",
-    "fields": [
-      "Computer Science",
-      "Tech & AI",
-      "Information Technology",
-      "Data & Mathematics",
-      "Engineering & Tech"
-    ]
-  },
-  {
-    "id": "tb-evt-033",
-    "title": "Johor Southern Region Spring Internship Expo",
-    "description": "Matching Johor and Singapore cross-border university students with Q1 internship placements.",
-    "category": "Campus Expo",
-    "track": "Campus Fairs",
-    "location": "Persada Johor International Convention Centre",
-    "hall": "Hall 2",
-    "start_time": "2026-02-05T10:00:00",
-    "end_time": "2026-02-05T16:30:00",
-    "capacity_booths": 20,
-    "capacity_tickets": 400,
-    "booked_booths": 18,
-    "registered_tickets": 370,
-    "status": "COMPLETED",
-    "banner_url": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200&q=80",
-    "featured": false,
-    "created_at": "2026-01-10T09:00:00",
-    "updated_at": "2026-02-06T09:00:00",
-    "year": "2026",
-    "state": "Johor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -1010,7 +949,6 @@
     "updated_at": "2026-03-13T09:00:00",
     "year": "2026",
     "state": "Selangor",
-    "field": "Computer Science",
     "fields": [
       "Computer Science",
       "Tech & AI",
@@ -1020,33 +958,62 @@
     ]
   },
   {
-    "id": "tb-evt-035",
-    "title": "East Malaysia Borneo Graduate Talent Expo",
-    "description": "Sarawak & Sabah joint career fair celebrating East Malaysian graduate talent excellence.",
+    "title": "Talentbank Tech Career Fair",
+    "description": "This career fair connects tech aspirants with industry leaders, providing opportunities to explore diverse roles and grow within the ever-evolving tech landscape. It\u2019s where established firms and innovative startups meet talented individuals shaping the future. Join us and be part of tomorrow, today!",
     "category": "Career Fair",
-    "track": "Graduate Choice",
-    "location": "Borneo Convention Centre Kuching (BCCK)",
-    "hall": "Hall A",
-    "start_time": "2026-04-15T10:00:00",
-    "end_time": "2026-04-15T17:00:00",
-    "capacity_booths": 30,
-    "capacity_tickets": 600,
-    "booked_booths": 28,
-    "registered_tickets": 550,
-    "status": "COMPLETED",
-    "banner_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=80",
-    "featured": true,
-    "created_at": "2026-03-01T09:00:00",
-    "updated_at": "2026-04-16T09:00:00",
+    "track": "Tech & AI",
     "year": "2026",
-    "state": "Sarawak",
-    "field": "Graduate Choice",
+    "state": "Kuala Lumpur",
     "fields": [
-      "Graduate Choice",
-      "Business & Economics",
-      "Management & Marketing",
-      "Human Resource",
-      "Communication"
-    ]
+      "Computer Science",
+      "Engineering & Tech",
+      "Tech & AI",
+      "Technology Management",
+      "Information Technology"
+    ],
+    "location": "Sunway Resort Hotel",
+    "hall": "Grand Forum",
+    "start_time": "2026-10-03T02:00:00",
+    "end_time": "2026-10-03T08:00:00",
+    "capacity_booths": 30,
+    "capacity_tickets": 500,
+    "booked_booths": 0,
+    "registered_tickets": 0,
+    "status": "ACTIVE",
+    "banner_url": "https://image-tc.galaxy.tf/wijpeg-kno3f9hqhi53z8xxyfyudsug/website-banner-2025-24.jpg?width=800",
+    "featured": false,
+    "id": "tb-evt-81edd9",
+    "created_at": "2026-07-30T11:36:02.491344",
+    "updated_at": "2026-07-30T11:36:02.491344"
+  },
+  {
+    "title": "UTAR Kampar Career & Internship Fair",
+    "description": "Unlock Your Career Potential! Partnering with Talentbank and leading graduate employers, this career discovery event is designed to help you chart your career path, engage in meaningful conversations, and make valuable connections. Arrive early, dress professionally, bring your resume and seize this annual opportunity to propel your career forward.",
+    "category": "Campus Expo",
+    "track": "Graduate Choice",
+    "year": "2026",
+    "state": "Perak",
+    "fields": [
+      "Accounting",
+      "Art & Design",
+      "Banking",
+      "Computer Science",
+      "Tourism & Hospitality",
+      "Graduate Choice"
+    ],
+    "location": "UTAR Kampar Campus",
+    "hall": "Dewan Tun Dr. Ling Liong Sik",
+    "start_time": "2026-09-01T10:00:00",
+    "end_time": "2026-09-01T16:00:00",
+    "capacity_booths": 50,
+    "capacity_tickets": 1500,
+    "booked_booths": 0,
+    "registered_tickets": 0,
+    "status": "ACTIVE",
+    "banner_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrPdzAJMBRoqcYSqDZhSplvGVXEt8j_seXIOdoVGfkaQ&s=10",
+    "featured": false,
+    "id": "tb-evt-d90d9f",
+    "created_at": "2026-07-30T15:30:48.420161",
+    "updated_at": "2026-07-30T15:43:24.645570"
   }
 ]

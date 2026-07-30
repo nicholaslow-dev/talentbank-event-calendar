@@ -3,11 +3,19 @@ from typing import List, Optional, Tuple
 from app.schemas import Event, EventStatus, ClashCheckResult, RegistrationType
 
 
+def _make_naive(dt: datetime) -> datetime:
+    if dt is not None and getattr(dt, "tzinfo", None) is not None:
+        return dt.replace(tzinfo=None)
+    return dt
+
+
 def check_event_overlap(
     start1: datetime, end1: datetime, start2: datetime, end2: datetime
 ) -> bool:
     """Returns True if [start1, end1) overlaps with [start2, end2)"""
-    return max(start1, start2) < min(end1, end2)
+    s1, e1 = _make_naive(start1), _make_naive(end1)
+    s2, e2 = _make_naive(start2), _make_naive(end2)
+    return max(s1, s2) < min(e1, e2)
 
 
 class SchedulerEngine:
@@ -24,47 +32,72 @@ class SchedulerEngine:
         Detects if an event overlaps in physical location and hall with any existing active event.
         Returns ClashCheckResult with conflicting events and suggested alternative time.
         """
-        conflicts: List[Event] = []
+        hard_conflicts: List[Event] = []
+        same_date_events: List[Event] = []
+
         loc_clean = location.strip().lower()
         hall_clean = hall.strip().lower()
+        st_naive = _make_naive(start_time)
+        et_naive = _make_naive(end_time)
+        target_date = st_naive.date()
 
         for event in all_events:
             if ignore_event_id and event.id == ignore_event_id:
                 continue
-            if event.status in [EventStatus.CANCELLED, EventStatus.DRAFT]:
+            if event.status in [EventStatus.CANCELLED]:
                 continue
 
-            # Compare venue & hall
+            evt_start = _make_naive(event.start_time)
+            evt_end = _make_naive(event.end_time)
+
+            # 1. Hard venue & hall overlap
             if (
                 event.location.strip().lower() == loc_clean
                 and event.hall.strip().lower() == hall_clean
             ):
-                if check_event_overlap(start_time, end_time, event.start_time, event.end_time):
-                    conflicts.append(event)
+                if check_event_overlap(st_naive, et_naive, evt_start, evt_end):
+                    hard_conflicts.append(event)
 
-        if not conflicts:
+            # 2. Same Date Event Warning (Schedule Risk)
+            if evt_start.date() == target_date:
+                same_date_events.append(event)
+
+        if hard_conflicts:
+            latest_end = max(_make_naive(c.end_time) for c in hard_conflicts)
+            suggested_start = latest_end + timedelta(hours=1)
+            conflict_names = ", ".join([f"'{c.title}'" for c in hard_conflicts])
+            message = (
+                f"🚨 HARD VENUE CLASH: Location '{location}' ({hall}) is already booked during this time by {conflict_names}!"
+            )
             return ClashCheckResult(
-                has_clash=False,
-                conflicting_events=[],
-                message="No schedule or venue clashes detected. Event slot is clear!"
+                has_clash=True,
+                is_hard_clash=True,
+                has_same_date_warning=False,
+                conflicting_events=hard_conflicts,
+                message=message,
+                suggested_alternative_time=suggested_start
             )
 
-        # Calculate a suggested alternative time (e.g., next day same time or 2 hours after latest end time)
-        latest_end = max(c.end_time for c in conflicts)
-        duration = end_time - start_time
-        suggested_start = latest_end + timedelta(hours=1)
-        suggested_end = suggested_start + duration
-
-        conflict_names = ", ".join([f"'{c.title}'" for c in conflicts])
-        message = (
-            f"⚠️ Venue Conflict Detected! Location '{location}' ({hall}) is already booked during this time by {conflict_names}."
-        )
+        if same_date_events:
+            event_titles = ", ".join([f"'{e.title}'" for e in same_date_events])
+            date_str = target_date.strftime("%b %d, %Y")
+            message = (
+                f"⚠️ SAME-DATE SCHEDULE WARNING: {len(same_date_events)} existing event(s) ({event_titles}) share this date ({date_str})."
+            )
+            return ClashCheckResult(
+                has_clash=False,
+                is_hard_clash=False,
+                has_same_date_warning=True,
+                conflicting_events=same_date_events,
+                message=message
+            )
 
         return ClashCheckResult(
-            has_clash=True,
-            conflicting_events=conflicts,
-            message=message,
-            suggested_alternative_time=suggested_start
+            has_clash=False,
+            is_hard_clash=False,
+            has_same_date_warning=False,
+            conflicting_events=[],
+            message="No schedule or venue clashes detected. Event slot is clear!"
         )
 
     @staticmethod
