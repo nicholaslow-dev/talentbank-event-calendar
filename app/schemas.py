@@ -84,6 +84,8 @@ class EventUpdate(BaseModel):
     end_time: Optional[datetime] = None
     capacity_booths: Optional[int] = None
     capacity_tickets: Optional[int] = None
+    booked_booths: Optional[int] = None
+    registered_tickets: Optional[int] = None
     status: Optional[EventStatus] = None
     banner_url: Optional[str] = None
     featured: Optional[bool] = None
@@ -118,6 +120,23 @@ class Registration(RegistrationCreate):
     id: str
     ticket_id: str
     registered_at: datetime
+    has_clash_warning: Optional[bool] = False
+    clash_warning_msg: Optional[str] = None
+    clash_conflicting_event_title: Optional[str] = None
+
+
+class CandidateClashCheckRequest(BaseModel):
+    event_id: str
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+
+
+class CandidateClashCheckResult(BaseModel):
+    has_clash: bool
+    message: Optional[str] = None
+    conflicting_event_title: Optional[str] = None
+    conflicting_event_time: Optional[str] = None
+    conflicting_event_location: Optional[str] = None
 
 
 class ClashCheckRequest(BaseModel):

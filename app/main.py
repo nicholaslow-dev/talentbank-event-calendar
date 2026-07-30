@@ -12,10 +12,12 @@ from app.schemas import (
     Event, EventCreate, EventUpdate, EventStatus,
     Registration, RegistrationCreate, RegistrationType,
     ClashCheckRequest, ClashCheckResult,
+    CandidateClashCheckRequest, CandidateClashCheckResult,
     AICommandRequest, AICommandResponse
 )
 from app.store import store
 from app.scheduler import scheduler_engine, _make_naive
+from app import notifications
 from app.ai_assistant import ai_assistant
 
 app = FastAPI(
@@ -144,12 +146,57 @@ def update_event(event_id: str, event_update: EventUpdate):
         ignore_event_id=event_id
     )
 
+    new_cap_tickets = event_update.capacity_tickets if event_update.capacity_tickets is not None else existing.capacity_tickets
+    new_cap_booths = event_update.capacity_booths if event_update.capacity_booths is not None else existing.capacity_booths
+    curr_tickets = event_update.registered_tickets if event_update.registered_tickets is not None else existing.registered_tickets
+    curr_booths = event_update.booked_booths if event_update.booked_booths is not None else existing.booked_booths
+
+    # Auto-switch status: FULLY_BOOKED strictly tracks candidate ticket capacity
+    if existing.status == EventStatus.FULLY_BOOKED and curr_tickets < new_cap_tickets:
+        if event_update.status is None or event_update.status == EventStatus.FULLY_BOOKED:
+            event_update.status = EventStatus.ACTIVE
+    elif existing.status == EventStatus.ACTIVE and curr_tickets >= new_cap_tickets:
+        if event_update.status is None or event_update.status == EventStatus.ACTIVE:
+            event_update.status = EventStatus.FULLY_BOOKED
+
     if clash_result.has_clash and (event_update.status == EventStatus.ACTIVE or existing.status == EventStatus.ACTIVE):
         # Auto-flag status if conflict
         if event_update.status is None:
             event_update.status = EventStatus.DRAFT
 
+    old_status = existing.status
     updated = store.update_event(event_id, event_update)
+    new_status = updated.status
+
+    # Trigger Email Dispatch if status switched to or from CANCELLED
+    if old_status != EventStatus.CANCELLED and new_status == EventStatus.CANCELLED:
+        regs = [r for r in store.registrations_data if r.get("event_id") == event_id]
+        time_str = updated.start_time.strftime("%b %d, %Y @ %I:%M %p")
+        venue_str = f"{updated.location} ({updated.hall})"
+        for r in regs:
+            notifications.send_event_cancellation_email(
+                candidate_name=r.get("full_name", "Valued Attendee"),
+                candidate_email=r.get("email", ""),
+                event_title=updated.title,
+                event_time=time_str,
+                event_location=venue_str
+            )
+    elif old_status == EventStatus.CANCELLED and new_status == EventStatus.ACTIVE:
+        regs = [r for r in store.registrations_data if r.get("event_id") == event_id]
+        time_str = updated.start_time.strftime("%b %d, %Y @ %I:%M %p")
+        venue_str = f"{updated.location} ({updated.hall})"
+        for r in regs:
+            notifications.send_event_reactivation_email(
+                candidate_name=r.get("full_name", "Valued Attendee"),
+                candidate_email=r.get("email", ""),
+                event_title=updated.title,
+                event_time=time_str,
+                event_location=venue_str
+            )
+
+    # Trigger Waitlist Auto-Promotion Pipeline if capacity was expanded
+    store.process_waitlist_auto_promotion(event_id)
+    updated = store.get_event_by_id(event_id) or updated
     return updated
 
 
@@ -190,7 +237,81 @@ def register_for_event(event_id: str, reg: RegistrationCreate):
 
     reg.event_id = event_id
     registration = store.add_registration(reg)
+
+    if reg.is_waitlist:
+        # Calculate queue position
+        waitlist_regs = [r for r in store.registrations_data if r.get("event_id") == event_id and r.get("is_waitlist") is True]
+        queue_pos = len(waitlist_regs)
+        time_str = event.start_time.strftime("%b %d, %Y @ %I:%M %p")
+
+        notifications.send_waitlist_confirmation_email(
+            candidate_name=reg.full_name,
+            candidate_email=reg.email,
+            event_title=event.title,
+            event_time=time_str,
+            event_location=f"{event.location} ({event.hall})",
+            queue_position=queue_pos
+        )
+
+    # Check Candidate Double-Booking Schedule Clash
+    all_events = store.get_all_events()
+    has_clash, conflicting_evt, clash_msg = scheduler_engine.detect_candidate_double_booking(
+        target_event=event,
+        email=reg.email,
+        phone_number=reg.phone_number,
+        all_events=all_events,
+        all_registrations=store.registrations_data
+    )
+
+    if has_clash and conflicting_evt:
+        target_time_str = event.start_time.strftime("%b %d, %Y @ %I:%M %p")
+        conflicting_time_str = conflicting_evt.start_time.strftime("%b %d, %Y @ %I:%M %p")
+
+        # Dispatch simulated Email Notification to candidate
+        notifications.send_schedule_clash_email(
+            candidate_name=reg.full_name,
+            candidate_email=reg.email,
+            target_event_title=event.title,
+            target_event_time=target_time_str,
+            target_event_location=f"{event.location} ({event.hall})",
+            conflicting_event_title=conflicting_evt.title,
+            conflicting_event_time=conflicting_time_str,
+            conflicting_event_location=f"{conflicting_evt.location} ({conflicting_evt.hall})"
+        )
+
+        registration.has_clash_warning = True
+        registration.clash_warning_msg = clash_msg
+        registration.clash_conflicting_event_title = conflicting_evt.title
+
     return registration
+
+
+@app.post("/api/registrations/check-clash", response_model=CandidateClashCheckResult)
+def check_candidate_clash(req: CandidateClashCheckRequest):
+    event = store.get_event_by_id(req.event_id)
+    if not event:
+        return CandidateClashCheckResult(has_clash=False)
+
+    all_events = store.get_all_events()
+    has_clash, conflicting_evt, clash_msg = scheduler_engine.detect_candidate_double_booking(
+        target_event=event,
+        email=req.email,
+        phone_number=req.phone_number,
+        all_events=all_events,
+        all_registrations=store.registrations_data
+    )
+
+    if has_clash and conflicting_evt:
+        time_str = conflicting_evt.start_time.strftime("%b %d, %Y @ %I:%M %p")
+        return CandidateClashCheckResult(
+            has_clash=True,
+            message=clash_msg,
+            conflicting_event_title=conflicting_evt.title,
+            conflicting_event_time=time_str,
+            conflicting_event_location=f"{conflicting_evt.location} ({conflicting_evt.hall})"
+        )
+
+    return CandidateClashCheckResult(has_clash=False)
 
 
 @app.post("/api/ai/command", response_model=AICommandResponse)
@@ -218,12 +339,13 @@ def get_dashboard_stats(period: Optional[str] = Query("year")):
     else:
         filtered = all_events
 
-    total_events = len(filtered)
-    active_events = sum(1 for e in filtered if e.status == EventStatus.ACTIVE)
-    fully_booked = sum(1 for e in filtered if e.status == EventStatus.FULLY_BOOKED)
-    completed_events = sum(1 for e in filtered if e.status == EventStatus.COMPLETED)
-    total_candidate_tickets = sum(e.registered_tickets for e in filtered)
-    total_employer_booths = sum(e.booked_booths for e in filtered)
+    valid_events = [e for e in filtered if e.status != EventStatus.CANCELLED]
+    total_events = len(valid_events)
+    active_events = sum(1 for e in valid_events if e.status == EventStatus.ACTIVE)
+    fully_booked = sum(1 for e in valid_events if e.status == EventStatus.FULLY_BOOKED)
+    completed_events = sum(1 for e in valid_events if e.status == EventStatus.COMPLETED)
+    total_candidate_tickets = sum(e.registered_tickets for e in valid_events)
+    total_employer_booths = sum(e.booked_booths for e in valid_events)
 
     # Dynamic KPI targets:
     # Monthly Targets: 2,500 candidates, 100 employer booths

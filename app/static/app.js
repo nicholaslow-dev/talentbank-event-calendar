@@ -380,7 +380,7 @@ function renderEventsGrid(events) {
     const timeStr = sDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     
     const ticketPct = Math.min(100, Math.round((evt.registered_tickets / evt.capacity_tickets) * 100));
-    const isFullyBooked = evt.status === 'FULLY_BOOKED' || (evt.registered_tickets >= evt.capacity_tickets && evt.booked_booths >= evt.capacity_booths);
+    const isFullyBooked = evt.registered_tickets >= evt.capacity_tickets;
 
     const fmtISO = (d) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
     const gCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(evt.title)}&dates=${fmtISO(sDate)}/${fmtISO(eDate)}&details=${encodeURIComponent(evt.description)}&location=${encodeURIComponent(evt.location + ', ' + evt.hall)}`;
@@ -583,7 +583,7 @@ function renderTimelineView(events) {
               countdown = `<span class="countdown-badge-urgent" style="color: var(--accent-green);">🟢 Happening Today!</span>`;
             }
 
-            const isFullyBooked = evt.status === 'FULLY_BOOKED' || (evt.registered_tickets >= evt.capacity_tickets);
+            const isFullyBooked = evt.registered_tickets >= evt.capacity_tickets;
             const isStarred = isEventStarred(evt.id);
 
             return `
@@ -744,13 +744,60 @@ async function handleRegistrationSubmit(e) {
 
     // Populate and open official ticket confirmation pass
     currentRegisteredEventId = eventId;
-    openTicketModal(eventId, fullName, regData.ticket_id);
+    openTicketModal(
+      eventId,
+      fullName,
+      regData.ticket_id,
+      regData.has_clash_warning,
+      regData.clash_warning_msg,
+      regData.clash_conflicting_event_title
+    );
   } catch (err) {
     showToast('Registration Error: ' + err.message, 'error');
   }
 }
 
-function openTicketModal(eventId, candidateName, ticketId) {
+async function checkLiveCandidateClash() {
+  const eventId = document.getElementById('regEventId')?.value;
+  const email = document.getElementById('regEmail')?.value.trim();
+  const countryCode = document.getElementById('selectedCountryCode')?.textContent || '+60';
+  const rawPhone = document.getElementById('regPhone')?.value.trim();
+  const phone = rawPhone ? `${countryCode} ${rawPhone}` : '';
+
+  const clashBox = document.getElementById('regFormClashWarningBox');
+  const clashMsgEl = document.getElementById('regFormClashMsg');
+  if (!clashBox || !clashMsgEl) return;
+
+  if (!eventId || (!email && !rawPhone)) {
+    clashBox.style.display = 'none';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/registrations/check-clash', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event_id: eventId,
+        email: email || null,
+        phone_number: phone || null
+      })
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+    if (data.has_clash) {
+      clashMsgEl.innerHTML = `${data.message} <br><strong>📧 Note:</strong> A Schedule Conflict Alert Email will be dispatched upon registration.`;
+      clashBox.style.display = 'block';
+    } else {
+      clashBox.style.display = 'none';
+    }
+  } catch (err) {
+    clashBox.style.display = 'none';
+  }
+}
+
+function openTicketModal(eventId, candidateName, ticketId, hasClashWarning = false, clashWarningMsg = null, conflictingTitle = null) {
   const evt = allEvents.find(e => e.id === eventId);
   if (!evt) return;
 
@@ -764,6 +811,17 @@ function openTicketModal(eventId, candidateName, ticketId) {
   document.getElementById('ticketEventTitle').innerText = evt.title;
   document.getElementById('ticketEventTime').innerHTML = `<i class="fa-regular fa-clock" style="color: #00b000; margin-right: 4px;"></i> ${dateStr} @ ${timeStr}`;
   document.getElementById('ticketEventVenue').innerHTML = `<i class="fa-solid fa-location-dot" style="color: #00b000; margin-right: 4px;"></i> ${evt.location} (${evt.hall})`;
+
+  const clashBox = document.getElementById('ticketClashWarningBox');
+  const clashMsgEl = document.getElementById('ticketClashMsg');
+  if (clashBox && clashMsgEl) {
+    if (hasClashWarning) {
+      clashMsgEl.innerHTML = `${clashWarningMsg || `You are already registered for "${conflictingTitle}" on the same date/time.`}<br><strong style="color: #d48806;">📧 Email Dispatched:</strong> A Schedule Conflict Alert email detailing both event times has been sent to your inbox.`;
+      clashBox.style.display = 'block';
+    } else {
+      clashBox.style.display = 'none';
+    }
+  }
 
   document.getElementById('ticketBackdrop').classList.add('active');
   document.getElementById('ticketPanel').classList.add('active');
@@ -842,7 +900,7 @@ function openEventDetailModal(eventId) {
   const contentEl = document.getElementById('detailCardContent');
   if (!contentEl) return;
 
-  const isFullyBooked = evt.status === 'FULLY_BOOKED' || (evt.registered_tickets >= evt.capacity_tickets);
+  const isFullyBooked = evt.registered_tickets >= evt.capacity_tickets;
   const startDate = new Date(evt.start_time);
   const dateStr = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const timeStr = startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });

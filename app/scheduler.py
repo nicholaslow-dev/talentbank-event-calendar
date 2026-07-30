@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Dict
 from app.schemas import Event, EventStatus, ClashCheckResult, RegistrationType
 
 
@@ -121,6 +121,50 @@ class SchedulerEngine:
                 return False, f"Employer booths are fully booked ({event.booked_booths}/{event.capacity_booths}). Please contact Talentbank events team for sponsorship options."
 
         return True, "Registration permitted."
+
+    @staticmethod
+    def detect_candidate_double_booking(
+        target_event: Event,
+        email: Optional[str],
+        phone_number: Optional[str],
+        all_events: List[Event],
+        all_registrations: List[Dict]
+    ) -> Tuple[bool, Optional[Event], Optional[str]]:
+        """
+        Detects if candidate (matched via email or phone) is already registered for an overlapping active event.
+        """
+        if not email and not phone_number:
+            return False, None, None
+
+        em_clean = email.strip().lower() if email else ""
+        ph_clean = phone_number.strip().replace(" ", "").replace("-", "") if phone_number else ""
+
+        event_map = {e.id: e for e in all_events}
+
+        for r in all_registrations:
+            if r.get("event_id") == target_event.id:
+                continue
+
+            r_email = (r.get("email") or "").strip().lower()
+            r_phone = (r.get("phone_number") or "").strip().replace(" ", "").replace("-", "")
+
+            email_match = bool(em_clean and r_email and em_clean == r_email)
+            phone_match = bool(ph_clean and r_phone and ph_clean == r_phone)
+
+            if email_match or phone_match:
+                existing_evt = event_map.get(r.get("event_id"))
+                if not existing_evt or existing_evt.status == EventStatus.CANCELLED:
+                    continue
+
+                if check_event_overlap(
+                    target_event.start_time, target_event.end_time,
+                    existing_evt.start_time, existing_evt.end_time
+                ):
+                    time_str = existing_evt.start_time.strftime("%b %d, %Y @ %I:%M %p")
+                    msg = f"⚠️ Schedule Conflict Detected: You are already attending \"{existing_evt.title}\" ({existing_evt.location}) on {time_str}."
+                    return True, existing_evt, msg
+
+        return False, None, None
 
 
 scheduler_engine = SchedulerEngine()

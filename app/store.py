@@ -5,6 +5,7 @@ from enum import Enum
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict
 from app.schemas import Event, EventCreate, EventUpdate, EventStatus, EventCategory, Registration, RegistrationCreate, RegistrationType
+from app import notifications
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 EVENTS_FILE = os.path.join(DATA_DIR, "events.json")
@@ -267,17 +268,16 @@ class EventStore:
         # Update registration counter on event if not waitlisted
         event = self.get_event_by_id(reg_create.event_id)
         if event and not reg_create.is_waitlist:
-            if reg_create.registration_type == RegistrationType.CANDIDATE:
+            reg_type_str = reg_create.registration_type.value if isinstance(reg_create.registration_type, Enum) else str(reg_create.registration_type)
+            if reg_type_str.upper() == "CANDIDATE":
                 new_count = event.registered_tickets + 1
                 upd = EventUpdate(registered_tickets=new_count)
-                if new_count >= event.capacity_tickets and event.booked_booths >= event.capacity_booths:
+                if new_count >= event.capacity_tickets:
                     upd.status = EventStatus.FULLY_BOOKED
                 self.update_event(event.id, upd)
-            elif reg_create.registration_type == RegistrationType.EMPLOYER:
+            elif reg_type_str.upper() == "EMPLOYER":
                 new_count = event.booked_booths + 1
                 upd = EventUpdate(booked_booths=new_count)
-                if new_count >= event.capacity_booths and event.registered_tickets >= event.capacity_tickets:
-                    upd.status = EventStatus.FULLY_BOOKED
                 self.update_event(event.id, upd)
 
         return Registration(**reg_dict)
@@ -288,6 +288,51 @@ class EventStore:
             if r["event_id"] == event_id:
                 regs.append(Registration(**r))
         return regs
+
+    def process_waitlist_auto_promotion(self, event_id: str) -> List[Dict]:
+        """
+        Scans for waitlisted candidates for event_id. If available capacity exists (registered_tickets < capacity_tickets),
+        auto-promotes candidates in FIFO order, updates event ticket count, and dispatches congratulatory email alerts.
+        """
+        event = self.get_event_by_id(event_id)
+        if not event or event.status == EventStatus.CANCELLED:
+            return []
+
+        available_spots = event.capacity_tickets - event.registered_tickets
+        if available_spots <= 0:
+            return []
+
+        # Find waitlisted registrations ordered by registered_at
+        waitlisted = [
+            r for r in self.registrations_data
+            if r.get("event_id") == event_id and r.get("is_waitlist") is True
+        ]
+        waitlisted.sort(key=lambda x: x.get("registered_at", ""))
+
+        promoted_list = []
+        for reg in waitlisted[:available_spots]:
+            reg["is_waitlist"] = False
+            promoted_list.append(reg)
+
+            # Increment event ticket count
+            event.registered_tickets += 1
+            self.update_event(event.id, EventUpdate(registered_tickets=event.registered_tickets))
+
+            # Dispatch Congratulatory Promotion Email Alert
+            time_str = event.start_time.strftime("%b %d, %Y @ %I:%M %p")
+            notifications.send_waitlist_promotion_email(
+                candidate_name=reg.get("full_name", "Valued Attendee"),
+                candidate_email=reg.get("email", ""),
+                ticket_id=reg.get("ticket_id", "TB-2026-CONFIRMED"),
+                event_title=event.title,
+                event_time=time_str,
+                event_location=f"{event.location} ({event.hall})"
+            )
+
+        if promoted_list:
+            self._save_registrations()
+
+        return promoted_list
 
 
 store = EventStore()

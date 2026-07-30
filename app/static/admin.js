@@ -123,7 +123,6 @@ function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeAdminDrawer();
-      closeAIDrawer();
     }
   });
 }
@@ -620,13 +619,18 @@ function renderEventsGrid(events) {
             <span>Employer Booths: <strong>${evt.booked_booths} / ${evt.capacity_booths}</strong></span>
           </div>
 
-          <div class="card-footer">
+          <div class="card-footer" style="display: flex; flex-direction: column; gap: 8px;">
             <button class="btn-gold-action" onclick="openAdminDrawer('${evt.id}')" style="width: 100%; justify-content: center;">
               <i class="fa-solid fa-pen-to-square"></i> EDIT EVENT
             </button>
-            <button class="btn-navy-outline" onclick="deleteEvent('${evt.id}')" title="Delete Event" style="width: 100%; justify-content: center;">
-              <i class="fa-solid fa-trash" style="color: var(--red-accent);"></i> DELETE
-            </button>
+            <div style="display: flex; gap: 8px;">
+              <button onclick="openAddEmployerModal('${evt.id}')" style="flex: 1.2; padding: 9px 10px; background: #ecfdf5; color: #059669; border: 1.5px solid #a7f3d0; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s ease;">
+                <i class="fa-solid fa-store"></i> + Employer Booth
+              </button>
+              <button class="btn-navy-outline" onclick="deleteEvent('${evt.id}')" title="Delete Event" style="flex: 0.8; justify-content: center;">
+                <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i> DELETE
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1120,6 +1124,20 @@ async function handleAdminFormSubmit(e) {
 
   window.pendingSaveData = { url, method, payload };
 
+  // If status is switching to or from CANCELLED, intercept with status change safeguard modal!
+  if (eventId) {
+    const existing = allEvents.find(e => e.id === eventId);
+    if (existing) {
+      if (existing.status !== 'CANCELLED' && payload.status === 'CANCELLED') {
+        openStatusChangeConfirmModal(existing, 'CANCELLED');
+        return;
+      } else if (existing.status === 'CANCELLED' && payload.status === 'ACTIVE') {
+        openStatusChangeConfirmModal(existing, 'ACTIVE');
+        return;
+      }
+    }
+  }
+
   // If a clash or same-date warning is active, pop confirmation dialog first!
   if (window.currentClashData && (window.currentClashData.has_clash || window.currentClashData.has_same_date_warning)) {
     openSaveConflictModal(window.currentClashData.message);
@@ -1127,6 +1145,74 @@ async function handleAdminFormSubmit(e) {
   }
 
   // Otherwise, save immediately!
+  await executeActualSaveEvent();
+}
+
+function openStatusChangeConfirmModal(evt, targetStatus) {
+  const iconBg = document.getElementById('statusChangeModalIconBg');
+  const icon = document.getElementById('statusChangeModalIcon');
+  const title = document.getElementById('statusChangeModalTitle');
+  const message = document.getElementById('statusChangeModalMessage');
+  const banner = document.getElementById('statusChangeModalBanner');
+  const submitBtn = document.getElementById('statusChangeConfirmSubmitBtn');
+
+  if (targetStatus === 'CANCELLED') {
+    if (iconBg) iconBg.style.background = '#fff1f2';
+    if (icon) { icon.className = 'fa-solid fa-triangle-exclamation'; icon.style.color = '#e11d48'; }
+    if (title) { title.innerText = '🚨 CRITICAL WARNING: Cancel Event & Notify Attendees?'; title.style.color = '#9f1239'; }
+    if (banner) { banner.style.background = '#fff1f2'; banner.style.borderColor = '#fecdd3'; }
+    if (message) {
+      message.innerHTML = `This event currently has <strong>${evt.registered_tickets || 0} registered candidate tickets</strong> and <strong>${evt.booked_booths || 0} employer booths</strong>.<br><br>Changing status to <strong>CANCELLED</strong> will immediately dispatch cancellation email notices to all attendees.`;
+      message.style.color = '#9f1239';
+    }
+    if (submitBtn) {
+      submitBtn.style.background = '#dc2626';
+      submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Confirm Cancellation & Notify All';
+    }
+  } else if (targetStatus === 'ACTIVE') {
+    if (iconBg) iconBg.style.background = '#ecfdf5';
+    if (icon) { icon.className = 'fa-solid fa-circle-check'; icon.style.color = '#059669'; }
+    if (title) { title.innerText = '🟢 Reactivate Event & Notify Attendees?'; title.style.color = '#065f46'; }
+    if (banner) { banner.style.background = '#ecfdf5'; banner.style.borderColor = '#a7f3d0'; }
+    if (message) {
+      message.innerHTML = `Reactivating <strong>"${evt.title}"</strong> will send an update email letter to all <strong>${evt.registered_tickets || 0} attendees</strong> announcing that the fair is <strong>BACK ON</strong>!`;
+      message.style.color = '#065f46';
+    }
+    if (submitBtn) {
+      submitBtn.style.background = '#059669';
+      submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Confirm Reactivation & Notify All';
+    }
+  }
+
+  const backdrop = document.getElementById('statusChangeConfirmBackdrop');
+  if (backdrop) {
+    backdrop.style.display = 'flex';
+    setTimeout(() => {
+      backdrop.style.opacity = '1';
+      const modal = backdrop.querySelector('.modal-content');
+      if (modal) modal.style.transform = 'scale(1)';
+    }, 10);
+  }
+}
+
+function closeStatusChangeConfirmModal() {
+  const backdrop = document.getElementById('statusChangeConfirmBackdrop');
+  if (backdrop) {
+    backdrop.style.opacity = '0';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      backdrop.style.display = 'none';
+    }, 250);
+  }
+}
+
+async function executePendingStatusChange() {
+  closeStatusChangeConfirmModal();
+  if (window.currentClashData && (window.currentClashData.has_clash || window.currentClashData.has_same_date_warning)) {
+    openSaveConflictModal(window.currentClashData.message);
+    return;
+  }
   await executeActualSaveEvent();
 }
 
@@ -1244,59 +1330,6 @@ function showUndoToast(msg, durationMs = 8000) {
       setTimeout(() => toast.remove(), 300);
     }
   }, durationMs);
-}
-
-// AI Drawer Handlers
-function openAIDrawer() {
-  document.getElementById('aiPanel').classList.add('active');
-  document.getElementById('aiBackdrop').classList.add('active');
-}
-
-function closeAIDrawer() {
-  document.getElementById('aiPanel').classList.remove('active');
-  document.getElementById('aiBackdrop').classList.remove('active');
-}
-
-function setAIPrompt(promptText) {
-  const input = document.getElementById('aiPrompt');
-  if (input) {
-    input.value = promptText;
-    input.focus();
-  }
-}
-
-async function handleAISubmit(e) {
-  e.preventDefault();
-  const inputEl = document.getElementById('aiPrompt');
-  const prompt = inputEl.value.trim();
-  if (!prompt) return;
-
-  const msgsEl = document.getElementById('aiMessages');
-  
-  msgsEl.innerHTML += `<div class="msg msg-user">${escapeHtml(prompt)}</div>`;
-  inputEl.value = '';
-  msgsEl.scrollTop = msgsEl.scrollHeight;
-
-  try {
-    const res = await fetch('/api/ai/command', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command: prompt })
-    });
-    const data = await res.json();
-
-    let aiText = data.message;
-    if (data.clash_warning) {
-      aiText += `<br><span style="color: var(--accent-orange);">⚠️ ${data.clash_warning.message}</span>`;
-    }
-
-    msgsEl.innerHTML += `<div class="msg msg-assistant">${aiText}</div>`;
-    msgsEl.scrollTop = msgsEl.scrollHeight;
-    
-    await refreshData();
-  } catch (err) {
-    msgsEl.innerHTML += `<div class="msg msg-assistant" style="color: var(--red-accent);">Error processing command: ${err.message}</div>`;
-  }
 }
 
 // Toast Notifications
@@ -1523,4 +1556,83 @@ function closeHolidayModal() {
     backdrop.classList.remove('active');
     backdrop.style.display = 'none';
   }, 250);
+}
+
+function openAddEmployerModal(eventId) {
+  const evt = allEvents.find(e => e.id === eventId);
+  if (!evt) return;
+
+  const backdrop = document.getElementById('addEmployerBackdrop');
+  if (!backdrop) return;
+
+  document.getElementById('addEmployerEventId').value = eventId;
+  const titleEl = document.getElementById('addEmployerEventTitle');
+  if (titleEl) titleEl.innerText = `${evt.title} (${evt.booked_booths}/${evt.capacity_booths} Booths Booked)`;
+
+  document.getElementById('addEmployerForm').reset();
+
+  backdrop.classList.add('active');
+  backdrop.style.display = 'flex';
+  setTimeout(() => {
+    backdrop.style.opacity = '1';
+    const modal = backdrop.querySelector('.modal-content');
+    if (modal) modal.style.transform = 'scale(1)';
+  }, 10);
+}
+
+function closeAddEmployerModal() {
+  const backdrop = document.getElementById('addEmployerBackdrop');
+  if (!backdrop) return;
+  backdrop.style.opacity = '0';
+  const modal = backdrop.querySelector('.modal-content');
+  if (modal) modal.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    backdrop.classList.remove('active');
+    backdrop.style.display = 'none';
+  }, 250);
+}
+
+async function submitEmployerBoothRegistration(event) {
+  event.preventDefault();
+  const eventId = document.getElementById('addEmployerEventId').value;
+  const companyName = document.getElementById('employerCompanyName').value.trim();
+  const picName = document.getElementById('employerPicName').value.trim();
+  const email = document.getElementById('employerEmail').value.trim();
+  const phone = document.getElementById('employerPhone').value.trim();
+  const notes = document.getElementById('employerNotes').value.trim();
+
+  if (!eventId || !companyName || !picName || !email || !phone) {
+    showToast('Please fill in all required employer fields.', 'error');
+    return;
+  }
+
+  const payload = {
+    event_id: eventId,
+    full_name: `${companyName} (${picName})`,
+    email: email,
+    registration_type: "EMPLOYER",
+    phone_number: phone,
+    organization_or_university: companyName,
+    source: notes || "Admin Corporate Registration"
+  };
+
+  try {
+    const res = await fetch(`/api/events/${eventId}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.detail || 'Failed to register employer booth.');
+    }
+
+    const reg = await res.json();
+    closeAddEmployerModal();
+    showToast(`🏢 Employer Booth registered for ${companyName}! Ticket ID: ${reg.ticket_id}`, 'success');
+    await refreshData();
+  } catch (err) {
+    showToast(`Error registering booth: ${err.message}`, 'error');
+  }
 }
