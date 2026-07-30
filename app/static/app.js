@@ -742,15 +742,14 @@ async function handleRegistrationSubmit(e) {
     closeRegModal();
     await refreshData();
 
-    // Populate and open official ticket confirmation pass
-    currentRegisteredEventId = eventId;
     openTicketModal(
       eventId,
       fullName,
       regData.ticket_id,
       regData.has_clash_warning,
       regData.clash_warning_msg,
-      regData.clash_conflicting_event_title
+      regData.clash_conflicting_event_title,
+      regData.is_waitlist
     );
   } catch (err) {
     showToast('Registration Error: ' + err.message, 'error');
@@ -797,7 +796,7 @@ async function checkLiveCandidateClash() {
   }
 }
 
-function openTicketModal(eventId, candidateName, ticketId, hasClashWarning = false, clashWarningMsg = null, conflictingTitle = null) {
+function openTicketModal(eventId, candidateName, ticketId, hasClashWarning = false, clashWarningMsg = null, conflictingTitle = null, isWaitlist = false) {
   const evt = allEvents.find(e => e.id === eventId);
   if (!evt) return;
 
@@ -809,8 +808,39 @@ function openTicketModal(eventId, candidateName, ticketId, hasClashWarning = fal
   document.getElementById('ticketId').innerText = displayTicketId;
   document.getElementById('ticketCandidateName').innerText = candidateName || 'Registered Attendee';
   document.getElementById('ticketEventTitle').innerText = evt.title;
-  document.getElementById('ticketEventTime').innerHTML = `<i class="fa-regular fa-clock" style="color: #00b000; margin-right: 4px;"></i> ${dateStr} @ ${timeStr}`;
-  document.getElementById('ticketEventVenue').innerHTML = `<i class="fa-solid fa-location-dot" style="color: #00b000; margin-right: 4px;"></i> ${evt.location} (${evt.hall})`;
+
+  const iconContainer = document.getElementById('ticketIconContainer');
+  const icon = document.getElementById('ticketIcon');
+  const title = document.getElementById('ticketTitle');
+  const subtitle = document.getElementById('ticketSubtitle');
+  const card = document.getElementById('ticketCard');
+  const badge = document.getElementById('ticketBadge');
+
+  if (isWaitlist) {
+    if (iconContainer) { iconContainer.style.background = '#fff3e0'; iconContainer.style.color = '#e65100'; }
+    if (icon) { icon.className = 'fa-solid fa-hourglass-half'; }
+    if (title) { title.innerText = 'Joined Waitlist!'; }
+    if (subtitle) { subtitle.innerText = 'You are in the waiting list and will be notified once a spot becomes available.'; }
+    if (card) { card.style.borderColor = '#d48806'; }
+    if (badge) {
+      badge.innerText = 'WAITLIST ENTRY';
+      badge.style.background = '#d48806';
+    }
+    document.getElementById('ticketEventTime').innerHTML = `<i class="fa-regular fa-clock" style="color: #d48806; margin-right: 4px;"></i> ${dateStr} @ ${timeStr}`;
+    document.getElementById('ticketEventVenue').innerHTML = `<i class="fa-solid fa-location-dot" style="color: #d48806; margin-right: 4px;"></i> ${evt.location} (${evt.hall})`;
+  } else {
+    if (iconContainer) { iconContainer.style.background = '#e6f7ec'; iconContainer.style.color = '#00b000'; }
+    if (icon) { icon.className = 'fa-solid fa-check'; }
+    if (title) { title.innerText = 'Registration Confirmed!'; }
+    if (subtitle) { subtitle.innerText = 'Your Official Talentbank Digital Entry Pass has been generated.'; }
+    if (card) { card.style.borderColor = '#00b000'; }
+    if (badge) {
+      badge.innerText = 'OFFICIAL ENTRY PASS';
+      badge.style.background = '#00b000';
+    }
+    document.getElementById('ticketEventTime').innerHTML = `<i class="fa-regular fa-clock" style="color: #00b000; margin-right: 4px;"></i> ${dateStr} @ ${timeStr}`;
+    document.getElementById('ticketEventVenue').innerHTML = `<i class="fa-solid fa-location-dot" style="color: #00b000; margin-right: 4px;"></i> ${evt.location} (${evt.hall})`;
+  }
 
   const clashBox = document.getElementById('ticketClashWarningBox');
   const clashMsgEl = document.getElementById('ticketClashMsg');

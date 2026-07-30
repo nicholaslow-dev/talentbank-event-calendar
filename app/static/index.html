@@ -499,7 +499,7 @@
                 <img src="https://assets.swipepages.com/flags/ch.svg" style="width: 20px; height: 14px; object-fit: cover;">
                 <span>Switzerland(+41)</span>
               </div>
-              <div class="country-opt" onclick="selectCountry('Côte d'Ivoire(+225)', '+225', 'https://assets.swipepages.com/flags/ci.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
+              <div class="country-opt" onclick="selectCountry('Côte d\'Ivoire(+225)', '+225', 'https://assets.swipepages.com/flags/ci.svg')" style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 4px; font-size: 13px;">
                 <img src="https://assets.swipepages.com/flags/ci.svg" style="width: 20px; height: 14px; object-fit: cover;">
                 <span>Côte d'Ivoire(+225)</span>
               </div>
@@ -1548,16 +1548,16 @@
   <!-- Registration Success Ticket Confirmation Modal -->
   <div class="modal-backdrop" id="ticketBackdrop" onclick="closeTicketModal()"></div>
   <div class="modal-panel official-ticket-panel" id="ticketPanel" style="max-width: 440px; background: #ffffff !important; color: #1a1a1a !important; border-radius: 16px !important; padding: 28px !important; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.3) !important;">
-    <div style="width: 60px; height: 60px; background: #e6f7ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #00b000; font-size: 28px;">
-      <i class="fa-solid fa-check"></i>
+    <div id="ticketIconContainer" style="width: 60px; height: 60px; background: #e6f7ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #00b000; font-size: 28px;">
+      <i class="fa-solid fa-check" id="ticketIcon"></i>
     </div>
-    <h3 style="font-size: 20px; font-weight: 800; color: #111; margin-bottom: 4px;">Registration Confirmed!</h3>
-    <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Your Official Talentbank Digital Entry Pass has been generated.</p>
+    <h3 id="ticketTitle" style="font-size: 20px; font-weight: 800; color: #111; margin-bottom: 4px;">Registration Confirmed!</h3>
+    <p id="ticketSubtitle" style="font-size: 13px; color: #666; margin-bottom: 20px;">Your Official Talentbank Digital Entry Pass has been generated.</p>
 
     <!-- Ticket Badge Card -->
-    <div style="background: #f8f9fa; border: 1.5px dashed #00b000; border-radius: 12px; padding: 18px; text-align: left; margin-bottom: 16px; position: relative;">
+    <div id="ticketCard" style="background: #f8f9fa; border: 1.5px dashed #00b000; border-radius: 12px; padding: 18px; text-align: left; margin-bottom: 16px; position: relative;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <span style="background: #00b000; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase;">OFFICIAL ENTRY PASS</span>
+        <span id="ticketBadge" style="background: #00b000; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase;">OFFICIAL ENTRY PASS</span>
         <span style="font-size: 11px; font-weight: 700; color: #888;" id="ticketId">#TB-2026-9481</span>
       </div>
       <div style="font-size: 16px; font-weight: 800; color: #0a1f44; margin-bottom: 4px;" id="ticketCandidateName">Low Horng Jiun</div>
@@ -1706,6 +1706,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=99"></script>
 </body>
 </html>
